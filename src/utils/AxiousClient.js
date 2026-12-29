@@ -1,6 +1,5 @@
 import axios from "axios";
 import apis from "../apis/apis";
-import { STORAGE_KEYS } from "../data/commonData/CommonData";
 
 const axiosClient = axios.create({
   baseURL: apis.BASEURL,
@@ -13,7 +12,7 @@ const axiosClient = axios.create({
 // Automatically send the login token with every request
 axiosClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem(STORAGE_KEYS.authToken);
+    const token = localStorage.getItem("authToken");
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

@@ -20,6 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { BRAND, ROUTES, SIDEBAR_MENU } from "../../data/shared/appData";
+import { showSuccessToast } from "../reusableComponent/toastMessage/toast";
 import logoImg from "../../assets/dnetworkgrow.png";
 
 const ICON_MAP = {
@@ -113,15 +114,20 @@ export default function Sidebar({
           })}
 
           <div className="pt-3">
-            <Link
-              to={ROUTES.LOGIN}
-              onClick={onCloseMobile}
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.removeItem("authToken");
+                showSuccessToast("Logged out successfully");
+                if (onCloseMobile) onCloseMobile();
+                navigate(ROUTES.LOGIN, { replace: true });
+              }}
               title={collapsed ? "Logout" : undefined}
-              className="mx-[10px] h-[38px] rounded-[6px] px-3 flex items-center gap-[18px] text-[14px] text-white/90 hover:bg-white/10 transition-colors cursor-pointer"
+              className="w-[calc(100%-20px)] mx-[10px] h-[38px] rounded-[6px] px-3 flex items-center gap-[18px] text-[14px] text-white/90 hover:bg-white/10 transition-colors cursor-pointer"
             >
               <LogOut size={20} className="shrink-0" />
               {!collapsed ? <span>Logout</span> : null}
-            </Link>
+            </button>
           </div>
         </nav>
       </motion.aside>

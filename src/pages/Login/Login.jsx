@@ -2,29 +2,66 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import AuthLayout from "../../component/layout/AuthLayout";
 import Checkbox from "../../component/reusableComponent/checkbox";
 import { formValidators } from "../../Validator/formValidator";
 import { ROUTES } from "../../data/shared/appData";
 import { LOGIN_DATA } from "../../data/login/loginData";
-import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
+import { adminLogin } from "../../Queries/auth/adminLogin";
+import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../component/reusableComponent/toastMessage/toast";
+
+
+
 
 export default function Login() {
+
+
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const rememberedEmail = localStorage.getItem("rememberedEmail") || "";
 
   const {
     control,
     handleSubmit,
     formState: { errors },
   } = useForm({
-    defaultValues: { email: "", password: "", remember: false },
+    defaultValues: {
+      email: rememberedEmail,
+      password: "",
+      remember: Boolean(rememberedEmail),
+    },
   });
 
-  function onSubmit() {
-    showSuccessToast("Login successful. Welcome back!");
-    navigate(ROUTES.DASHBOARD);
+  async function onSubmit(data) {
+    setIsLoading(true);
+    try {
+      const response = await adminLogin({
+        email: data.email.trim(),
+        password: data.password,
+      });
+      if (data.remember) {
+        localStorage.setItem("rememberedEmail", data.email.trim());
+      } else {
+        localStorage.removeItem("rememberedEmail");
+      }
+      localStorage.setItem("authToken", response.token);
+      showSuccessToast(response.message || "Admin login successful");
+      navigate(ROUTES.DASHBOARD);
+    } catch (error) {
+      showErrorToast(
+        error.response?.data?.message ||
+        error.message ||
+        "Unable to log in. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -129,9 +166,17 @@ export default function Login() {
         {/* Sign In Button */}
         <button
           type="submit"
-          className="w-full h-[clamp(48px,7.2vh,59px)] rounded-[10px] bg-primary hover:bg-primary/90 text-white text-[clamp(17px,1.75vw,23px)] font-bold transition-colors cursor-pointer shadow-sm"
+          disabled={isLoading}
+          className="w-full h-[clamp(48px,7.2vh,59px)] rounded-[10px] bg-primary hover:bg-primary/90 disabled:opacity-70 disabled:cursor-not-allowed text-white text-[clamp(17px,1.75vw,23px)] font-bold transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-2.5"
         >
-          {LOGIN_DATA.submitText}
+          {isLoading ? (
+            <>
+              <Loader2 size={22} className="animate-spin" />
+              <span>Signing in...</span>
+            </>
+          ) : (
+            LOGIN_DATA.submitText
+          )}
         </button>
       </form>
     </AuthLayout>

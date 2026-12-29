@@ -26,6 +26,14 @@ import GeneralSettings from "./pages/generalSettings/GeneralSettings";
 import PageManagement from "./pages/pageManagement/PageManagement";
 import NotFound from "./pages/NotFound";
 
+function ProtectedRoute({ children }) {
+  const token = localStorage.getItem("authToken");
+  if (!token) {
+    return <Navigate to={ROUTES.LOGIN} replace />;
+  }
+  return children;
+}
+
 export default function AppRouter() {
   return (
     <MotionConfig reducedMotion="user">
@@ -37,7 +45,13 @@ export default function AppRouter() {
       <Route path={ROUTES.VERIFY_OTP} element={<OtpVerification />} />
       <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
 
-      <Route element={<AdminLayout />}>
+      <Route
+        element={
+          <ProtectedRoute>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route path={ROUTES.DASHBOARD} element={<Dashboard />} />
         <Route path={ROUTES.USERS} element={<UserManagement />} />
         <Route path={ROUTES.USER_DETAILS} element={<UserDetails />} />
@@ -45,7 +59,7 @@ export default function AppRouter() {
         <Route path={ROUTES.ADD_PLAN} element={<AddPlan />} />
         <Route path={ROUTES.EDIT_PLAN} element={<AddPlan />} />
         <Route path={ROUTES.SUBSCRIPTIONS} element={<SubscriptionManagement />} />
-        <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
+        {/* <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
         <Route path={ROUTES.BANNERS} element={<BannerManagement />} />
         <Route path={ROUTES.REFERRALS} element={<ReferralManagement />} />
         <Route path={ROUTES.COMMISSION} element={<ReferralCommission />} />
@@ -55,7 +69,7 @@ export default function AppRouter() {
         <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
         <Route path={ROUTES.REPORTS} element={<Reports />} />
         <Route path={ROUTES.SETTINGS} element={<GeneralSettings />} />
-        <Route path={ROUTES.PAGES} element={<PageManagement />} />
+        <Route path={ROUTES.PAGES} element={<PageManagement />} /> */}
       </Route>
 
       <Route path="*" element={<NotFound />} />
