@@ -1,0 +1,95 @@
+// Reset Password screen using react-hook-form and formValidators
+import { Controller, useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import AuthLayout from "../../component/layout/AuthLayout";
+import PasswordInput from "../../component/reusableComponent/passwordInput";
+import Button from "../../component/reusableComponent/button";
+import { formValidators } from "../../Validator/formValidator";
+import { ROUTES } from "../../data/shared/appData";
+import { RESET_PASSWORD_DATA } from "../../data/resetPassword/resetPasswordData";
+
+export default function ResetPassword() {
+  const navigate = useNavigate();
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm({
+    defaultValues: { newPassword: "", confirmPassword: "" },
+  });
+
+  const newPasswordValue = watch("newPassword");
+
+  function onSubmit() {
+    navigate(ROUTES.LOGIN);
+  }
+
+  return (
+    <AuthLayout>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <div className="h-12 w-12 rounded-xl bg-primary-light/70 text-primary flex items-center justify-center">
+          <ShieldCheck size={24} />
+        </div>
+
+        <div>
+          <h1 className="text-[32px] font-bold text-heading leading-tight">
+            {RESET_PASSWORD_DATA.title}
+          </h1>
+          <p className="text-[15px] text-muted mt-1.5">
+            {RESET_PASSWORD_DATA.subtitle}
+          </p>
+        </div>
+
+        <Controller
+          name="newPassword"
+          control={control}
+          rules={formValidators.password}
+          render={({ field }) => (
+            <PasswordInput
+              label={RESET_PASSWORD_DATA.newPasswordLabel}
+              value={field.value}
+              onChange={field.onChange}
+              placeholder={RESET_PASSWORD_DATA.newPasswordPlaceholder}
+              error={errors.newPassword?.message}
+            />
+          )}
+        />
+
+        <Controller
+          name="confirmPassword"
+          control={control}
+          rules={{
+            required: "Confirm password is required.",
+            validate: (val) =>
+              val === newPasswordValue || RESET_PASSWORD_DATA.mismatchError,
+          }}
+          render={({ field }) => (
+            <PasswordInput
+              label={RESET_PASSWORD_DATA.confirmPasswordLabel}
+              value={field.value}
+              onChange={field.onChange}
+              placeholder={RESET_PASSWORD_DATA.confirmPasswordPlaceholder}
+              error={errors.confirmPassword?.message}
+            />
+          )}
+        />
+
+        <Button type="submit" size="lg" fullWidth className="h-[52px] text-[15px]">
+          {RESET_PASSWORD_DATA.submitText}
+        </Button>
+
+        <div className="text-center pt-1">
+          <Link
+            to={ROUTES.LOGIN}
+            className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline"
+          >
+            <ArrowLeft size={16} />
+            {RESET_PASSWORD_DATA.backText}
+          </Link>
+        </div>
+      </form>
+    </AuthLayout>
+  );
+}

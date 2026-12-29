@@ -1,0 +1,61 @@
+// All application routes are defined here
+import { Navigate, Route, Routes } from "react-router-dom";
+import { ROUTES } from "./data/shared/appData";
+import Login from "./pages/login/Login";
+import ForgotPassword from "./pages/forgotPassword/ForgotPassword";
+import OtpVerification from "./pages/otpVerification/OtpVerification";
+import ResetPassword from "./pages/resetPassword/ResetPassword";
+import AdminLayout from "./component/layout/AdminLayout";
+import Dashboard from "./pages/dashboard/Dashboard";
+import UserManagement from "./pages/userManagement/UserManagement";
+import UserDetails from "./pages/userDetails/UserDetails";
+import SubscriptionPlans from "./pages/subscriptionPlans/SubscriptionPlans";
+import AddPlan from "./pages/addPlan/AddPlan";
+import SubscriptionManagement from "./pages/subscriptionManagement/SubscriptionManagement";
+import PaymentTransactions from "./pages/paymentTransactions/PaymentTransactions";
+import BannerManagement from "./pages/bannerManagement/BannerManagement";
+import ReferralManagement from "./pages/referralManagement/ReferralManagement";
+import ReferralCommission from "./pages/referralCommission/ReferralCommission";
+import WalletManagement from "./pages/walletManagement/WalletManagement";
+import WalletLedger from "./pages/walletLedger/WalletLedger";
+import WithdrawalManagement from "./pages/withdrawalManagement/WithdrawalManagement";
+import Notifications from "./pages/notifications/Notifications";
+import Reports from "./pages/reports/Reports";
+import GeneralSettings from "./pages/generalSettings/GeneralSettings";
+import PageManagement from "./pages/pageManagement/PageManagement";
+import NotFound from "./pages/NotFound";
+
+export default function AppRouter() {
+  return (
+    <Routes>
+      <Route path={ROUTES.ROOT} element={<Navigate to={ROUTES.LOGIN} replace />} />
+      <Route path={ROUTES.LOGIN} element={<Login />} />
+      <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
+      <Route path={ROUTES.VERIFY_OTP} element={<OtpVerification />} />
+      <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
+
+      <Route element={<AdminLayout />}>
+        <Route path={ROUTES.DASHBOARD} element={<Dashboard />} />
+        <Route path={ROUTES.USERS} element={<UserManagement />} />
+        <Route path={ROUTES.USER_DETAILS} element={<UserDetails />} />
+        <Route path={ROUTES.PLANS} element={<SubscriptionPlans />} />
+        <Route path={ROUTES.ADD_PLAN} element={<AddPlan />} />
+        <Route path={ROUTES.EDIT_PLAN} element={<AddPlan />} />
+        {/* <Route path={ROUTES.SUBSCRIPTIONS} element={<SubscriptionManagement />} />
+        <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
+        <Route path={ROUTES.BANNERS} element={<BannerManagement />} />
+        <Route path={ROUTES.REFERRALS} element={<ReferralManagement />} />
+        <Route path={ROUTES.COMMISSION} element={<ReferralCommission />} />
+        <Route path={ROUTES.WALLETS} element={<WalletManagement />} />
+        <Route path={ROUTES.WALLET_LEDGER} element={<WalletLedger />} />
+        <Route path={ROUTES.WITHDRAWALS} element={<WithdrawalManagement />} />
+        <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
+        <Route path={ROUTES.REPORTS} element={<Reports />} />
+        <Route path={ROUTES.SETTINGS} element={<GeneralSettings />} />
+        <Route path={ROUTES.PAGES} element={<PageManagement />} /> */}
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}

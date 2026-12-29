@@ -1,0 +1,48 @@
+.app-toast-container {
+  box-sizing: border-box;
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 0;
+}
+
+.app-toast-container .Toastify__toast {
+  width: 100%;
+  min-height: 3.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  align-items: center;
+}
+
+.app-toast-container .Toastify__toast-body {
+  min-width: 0;
+  margin: 0;
+  padding: 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.app-toast-container .Toastify__toast-icon,
+.app-toast-container .Toastify__close-button {
+  flex-shrink: 0;
+}
+
+.app-toast-container .Toastify__close-button {
+  align-self: center;
+  padding: 0.25rem;
+}
+
+@media (max-width: 640px) {
+  .app-toast-container.Toastify__toast-container--top-right {
+    top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+    right: auto;
+    left: 50%;
+    width: calc(100vw - 1.5rem);
+    max-width: 24rem;
+    transform: translateX(-50%);
+  }
+
+  .app-toast-container .Toastify__toast {
+    min-height: 3.25rem;
+    margin-bottom: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
