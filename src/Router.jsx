@@ -45,11 +45,11 @@ export default function AppRouter() {
         <Route path={ROUTES.ADD_PLAN} element={<AddPlan />} />
         <Route path={ROUTES.EDIT_PLAN} element={<AddPlan />} />
         <Route path={ROUTES.SUBSCRIPTIONS} element={<SubscriptionManagement />} />
-        {/* <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
+        <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
         <Route path={ROUTES.BANNERS} element={<BannerManagement />} />
         <Route path={ROUTES.REFERRALS} element={<ReferralManagement />} />
         <Route path={ROUTES.COMMISSION} element={<ReferralCommission />} />
-        <Route path={ROUTES.WALLETS} element={<WalletManagement />} />
+        {/* <Route path={ROUTES.WALLETS} element={<WalletManagement />} />
         <Route path={ROUTES.WALLET_LEDGER} element={<WalletLedger />} />
         <Route path={ROUTES.WITHDRAWALS} element={<WithdrawalManagement />} />
         <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
