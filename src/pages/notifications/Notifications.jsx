@@ -7,11 +7,11 @@ import {
   showSuccessToast,
 } from "../../component/reusableComponent/toastMessage/toast";
 import PageTransition from "../../component/reusableComponent/pageTransition";
-import PageHeader from "../../component/reusableComponent/pageHeader";
+import PageHeader from "../../component/reusableComponent/PageHeader";
 import Card from "../../component/reusableComponent/card";
 import Input from "../../component/reusableComponent/input";
 import Textarea from "../../component/reusableComponent/textarea";
-import Button from "../../component/reusableComponent/button";
+import Button from "../../component/reusableComponent/Button";
 import SearchBox from "../../component/reusableComponent/searchBox";
 import Checkbox from "../../component/reusableComponent/checkbox";
 import UserCell from "../../component/reusableComponent/userCell";

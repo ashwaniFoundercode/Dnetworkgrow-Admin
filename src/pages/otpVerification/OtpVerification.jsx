@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MessageSquareText } from "lucide-react";
 import AuthLayout from "../../component/layout/AuthLayout";
-import Button from "../../component/reusableComponent/button";
+import Button from "../../component/reusableComponent/Button";
 import { ROUTES } from "../../data/shared/appData";
 import {
   showErrorToast,

@@ -26,16 +26,16 @@ import {
   Undo2,
 } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
-import PageHeader from "../../component/reusableComponent/pageHeader";
-import Button from "../../component/reusableComponent/button";
+import PageHeader from "../../component/reusableComponent/PageHeader";
+import Button from "../../component/reusableComponent/Button";
 import Card from "../../component/reusableComponent/card";
-import FilterBar from "../../component/reusableComponent/filterBar";
+import FilterBar from "../../component/reusableComponent/FilterBar";
 import SearchBox from "../../component/reusableComponent/searchBox";
 import Select from "../../component/reusableComponent/select";
 import Table from "../../component/reusableComponent/table";
 import Badge from "../../component/reusableComponent/badge";
-import Pagination from "../../component/reusableComponent/pagination";
-import Modal from "../../component/reusableComponent/modal";
+import Pagination from "../../component/reusableComponent/Pagination";
+import Modal from "../../component/reusableComponent/Modal";
 import Input from "../../component/reusableComponent/input";
 import { INITIAL_PAGES, PAGE_STATUS_OPTIONS } from "../../data/pageManagement/pageManagementData";
 

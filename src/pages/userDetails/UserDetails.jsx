@@ -14,13 +14,13 @@ import {
 } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import { statGridVariants } from "../../component/reusableComponent/pageTransition/motionVariants";
-import PageHeader from "../../component/reusableComponent/pageHeader";
-import Button from "../../component/reusableComponent/button";
+import PageHeader from "../../component/reusableComponent/PageHeader";
+import Button from "../../component/reusableComponent/Button";
 import Card from "../../component/reusableComponent/card";
 import Avatar from "../../component/reusableComponent/avatar";
 import Badge from "../../component/reusableComponent/badge";
-import StatCard from "../../component/reusableComponent/statCard";
-import Modal from "../../component/reusableComponent/modal";
+import StatCard from "../../component/reusableComponent/StatCard";
+import Modal from "../../component/reusableComponent/Modal";
 import { formatCurrency } from "../../component/reusableComponent/format";
 import { ROUTES } from "../../data/shared/appData";
 import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";

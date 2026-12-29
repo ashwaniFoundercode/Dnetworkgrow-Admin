@@ -5,18 +5,18 @@ import { motion } from "motion/react";
 import { CalendarCheck, Lock, UserPlus, Users } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import { statGridVariants } from "../../component/reusableComponent/pageTransition/motionVariants";
-import PageHeader from "../../component/reusableComponent/pageHeader";
-import StatCard from "../../component/reusableComponent/statCard";
+import PageHeader from "../../component/reusableComponent/PageHeader";
+import StatCard from "../../component/reusableComponent/StatCard";
 import Card from "../../component/reusableComponent/card";
-import FilterBar from "../../component/reusableComponent/filterBar";
+import FilterBar from "../../component/reusableComponent/FilterBar";
 import SearchBox from "../../component/reusableComponent/searchBox";
 import Select from "../../component/reusableComponent/select";
 import Calender from "../../component/reusableComponent/calender/calender";
 import Table from "../../component/reusableComponent/table";
 import UserCell from "../../component/reusableComponent/userCell";
 import Badge from "../../component/reusableComponent/badge";
-import Button from "../../component/reusableComponent/button";
-import Pagination from "../../component/reusableComponent/pagination";
+import Button from "../../component/reusableComponent/Button";
+import Pagination from "../../component/reusableComponent/Pagination";
 import { formatCurrency, formatNumber } from "../../component/reusableComponent/format";
 import {
   ACCOUNT_STATUS_OPTIONS,

@@ -1,6 +1,6 @@
 // 404 Not Found page
 import { useNavigate } from "react-router-dom";
-import Button from "../../component/reusableComponent/button";
+import Button from "../../component/reusableComponent/Button";
 import { ROUTES } from "../../data/shared/appData";
 
 export default function NotFound() {
