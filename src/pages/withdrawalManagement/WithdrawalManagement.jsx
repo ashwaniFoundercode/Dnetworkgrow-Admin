@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { motion } from "motion/react";
 import { CheckCircle2, Clock, Copy, Wallet, XCircle } from "lucide-react";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import { statGridVariants } from "../../component/reusableComponent/pageTransition/motionVariants";
 import PageHeader from "../../component/reusableComponent/pageHeader";
@@ -84,6 +85,7 @@ export default function WithdrawalManagement() {
       prev.map((w) => (w.id === selected.id ? { ...w, status: "Successful" } : w))
     );
     setSelected(null);
+    showSuccessToast("Withdrawal marked as paid");
   }
 
   const columns = [

@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../component/reusableComponent/toastMessage/toast";
+import {
   AlignLeft,
   Bold,
   Eye,
@@ -95,7 +99,10 @@ export default function PageManagement() {
   }
 
   function handleSavePage() {
-    if (!formTitle.trim()) return;
+    if (!formTitle.trim()) {
+      showErrorToast("Please enter a page title");
+      return;
+    }
     const html = editor ? editor.getHTML() : "";
     const preview = stripHtml(html).slice(0, 75) + "...";
 
@@ -114,6 +121,7 @@ export default function PageManagement() {
             : p
         )
       );
+      showSuccessToast("Page updated successfully");
     } else {
       const slugValue =
         formSlug.trim() || formTitle.trim().toLowerCase().replace(/\s+/g, "-");
@@ -128,6 +136,7 @@ export default function PageManagement() {
           preview,
         },
       ]);
+      showSuccessToast("Page created successfully");
     }
     setEditModalOpen(false);
   }
@@ -136,6 +145,7 @@ export default function PageManagement() {
     if (!deleteTarget) return;
     setPages((prev) => prev.filter((p) => p.id !== deleteTarget.id));
     setDeleteTarget(null);
+    showSuccessToast("Page deleted successfully");
   }
 
   const columns = [

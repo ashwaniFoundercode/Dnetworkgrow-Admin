@@ -1,6 +1,7 @@
 // Reusable pagination bar with optional Rows per page select or Showing text
 // Props: currentPage, totalPages, onPageChange, rowsPerPage, onRowsPerPageChange, rowsPerPageOptions, showingText
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Select from "../select";
 
 export default function Pagination({
   currentPage = 1,
@@ -21,19 +22,19 @@ export default function Pagination({
         ) : rowsPerPage !== undefined ? (
           <>
             <span>Rows per page</span>
-            <select
+            <Select
+              size="sm"
               value={rowsPerPage}
               onChange={(e) =>
                 onRowsPerPageChange && onRowsPerPageChange(Number(e.target.value))
               }
-              className="h-8 rounded-md border border-line bg-surface px-2 text-[13px] font-medium text-heading outline-none cursor-pointer"
-            >
-              {rowsPerPageOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+              options={rowsPerPageOptions.map((opt) => ({
+                value: opt,
+                label: String(opt),
+              }))}
+              placeholder=""
+              className="w-[72px]"
+            />
           </>
         ) : null}
       </div>

@@ -23,6 +23,7 @@ import StatCard from "../../component/reusableComponent/statCard";
 import Modal from "../../component/reusableComponent/modal";
 import { formatCurrency } from "../../component/reusableComponent/format";
 import { ROUTES } from "../../data/shared/appData";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 import { getUserById } from "../../data/shared/usersData";
 import {
   BANK_UPI_DETAILS,
@@ -44,8 +45,14 @@ export default function UserDetails() {
   const isBlocked = status === "Blocked";
 
   function handleToggleBlock() {
-    setStatus((prev) => (prev === "Blocked" ? "Active" : "Blocked"));
+    const nextStatus = status === "Blocked" ? "Active" : "Blocked";
+    setStatus(nextStatus);
     setConfirmOpen(false);
+    showSuccessToast(
+      nextStatus === "Blocked"
+        ? "User blocked successfully"
+        : "User unblocked successfully"
+    );
   }
 
   return (

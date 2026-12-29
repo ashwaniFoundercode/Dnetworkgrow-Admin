@@ -12,7 +12,7 @@ export const GlobalToast = () => (
     pauseOnHover
     draggable
     className="app-toast-container"
-    toastClassName="!bg-white !text-secondary !border !border-border-soft !rounded-xl !shadow-md !text-sm !font-medium"
+    toastClassName="!bg-surface !text-heading !border !border-line !rounded-xl !text-[13.5px] !font-medium"
   />
 );
 

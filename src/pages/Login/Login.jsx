@@ -8,6 +8,7 @@ import Checkbox from "../../component/reusableComponent/checkbox";
 import { formValidators } from "../../Validator/formValidator";
 import { ROUTES } from "../../data/shared/appData";
 import { LOGIN_DATA } from "../../data/login/loginData";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -22,6 +23,7 @@ export default function Login() {
   });
 
   function onSubmit() {
+    showSuccessToast("Login successful. Welcome back!");
     navigate(ROUTES.DASHBOARD);
   }
 

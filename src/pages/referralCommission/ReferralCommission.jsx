@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pencil } from "lucide-react";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import PageHeader from "../../component/reusableComponent/pageHeader";
 import Card from "../../component/reusableComponent/card";
@@ -49,6 +50,7 @@ export default function ReferralCommission() {
       )
     );
     setEditTarget(null);
+    showSuccessToast("Commission updated successfully");
   }
 
   const columns = [

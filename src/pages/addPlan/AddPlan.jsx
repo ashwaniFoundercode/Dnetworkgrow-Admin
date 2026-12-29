@@ -12,6 +12,7 @@ import Button from "../../component/reusableComponent/button";
 import { formatCurrency } from "../../component/reusableComponent/format";
 import { buildRules } from "../../Validator/formValidator";
 import { ROUTES } from "../../data/shared/appData";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 import { PLANS_DATA } from "../../data/shared/plansData";
 import { DEFAULT_PLAN_FORM, PLAN_FEATURES_LIST } from "../../data/addPlan/addPlanData";
 
@@ -59,6 +60,9 @@ export default function AddPlan() {
   }
 
   function onSubmit() {
+    showSuccessToast(
+      existingPlan ? "Plan updated successfully" : "Plan created successfully"
+    );
     navigate(ROUTES.PLANS);
   }
 

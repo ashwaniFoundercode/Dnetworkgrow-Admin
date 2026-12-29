@@ -5,6 +5,10 @@ import { MessageSquareText } from "lucide-react";
 import AuthLayout from "../../component/layout/AuthLayout";
 import Button from "../../component/reusableComponent/button";
 import { ROUTES } from "../../data/shared/appData";
+import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../component/reusableComponent/toastMessage/toast";
 import { OTP_DATA } from "../../data/otpVerification/otpVerificationData";
 
 export default function OtpVerification() {
@@ -47,6 +51,11 @@ export default function OtpVerification() {
 
   function handleSubmit(event) {
     event.preventDefault();
+    if (otp.some((digit) => !digit)) {
+      showErrorToast("Please enter the complete OTP");
+      return;
+    }
+    showSuccessToast("OTP verified successfully");
     navigate(ROUTES.RESET_PASSWORD);
   }
 

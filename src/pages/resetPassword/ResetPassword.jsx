@@ -7,6 +7,7 @@ import PasswordInput from "../../component/reusableComponent/passwordInput";
 import Button from "../../component/reusableComponent/button";
 import { formValidators } from "../../Validator/formValidator";
 import { ROUTES } from "../../data/shared/appData";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 import { RESET_PASSWORD_DATA } from "../../data/resetPassword/resetPasswordData";
 
 export default function ResetPassword() {
@@ -23,6 +24,7 @@ export default function ResetPassword() {
   const newPasswordValue = watch("newPassword");
 
   function onSubmit() {
+    showSuccessToast("Password reset successfully");
     navigate(ROUTES.LOGIN);
   }
 

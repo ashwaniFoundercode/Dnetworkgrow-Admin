@@ -2,6 +2,10 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Send, Users } from "lucide-react";
+import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../component/reusableComponent/toastMessage/toast";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import PageHeader from "../../component/reusableComponent/pageHeader";
 import Card from "../../component/reusableComponent/card";
@@ -54,8 +58,12 @@ export default function Notifications() {
   }
 
   function onSubmit() {
-    if (selectedIds.length === 0) return;
+    if (selectedIds.length === 0) {
+      showErrorToast("Please select at least one user");
+      return;
+    }
     setSentNotice(true);
+    showSuccessToast("Notification sent successfully");
     setTimeout(() => setSentNotice(false), 2500);
   }
 

@@ -7,7 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 import useAuth from "../../store/useAuth";
 import { formValidators } from "../../Validator/formValidator";
 import FormField from "../reusableComponent/FormField";
-import Button from "../reusableComponent/Button";
+import Button from "../reusableComponent/Button/index";
 import { FadeUp } from "../reusableComponent/MotionWrapper";
 import { showErrorToast, showSuccessToast } from "../reusableComponent/toastMessage/toast";
 import { loginAdmin } from "../../Queries/auth/login";

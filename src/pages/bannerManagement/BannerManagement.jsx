@@ -13,6 +13,7 @@ import Modal from "../../component/reusableComponent/modal";
 import Input from "../../component/reusableComponent/input";
 import { buildRules } from "../../Validator/formValidator";
 import { INITIAL_BANNERS } from "../../data/bannerManagement/bannerManagementData";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 
 export default function BannerManagement() {
   const [banners, setBanners] = useState(INITIAL_BANNERS);
@@ -86,6 +87,7 @@ export default function BannerManagement() {
           imageUrl: formPreview,
         },
       ]);
+      showSuccessToast("Banner added successfully");
     }
     setModalOpen(false);
   }
@@ -100,12 +102,14 @@ export default function BannerManagement() {
     setBanners((prev) =>
       prev.map((b) => (b.id === id ? { ...b, active: !b.active } : b))
     );
+    showSuccessToast("Banner status updated");
   }
 
   function handleConfirmDelete() {
     if (!deleteTarget) return;
     setBanners((prev) => prev.filter((b) => b.id !== deleteTarget.id));
     setDeleteTarget(null);
+    showSuccessToast("Banner deleted successfully");
   }
 
   const columns = [

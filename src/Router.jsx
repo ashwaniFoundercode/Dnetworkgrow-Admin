@@ -1,5 +1,6 @@
 // All application routes are defined here
-import { Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { MotionConfig } from "motion/react";
 import { ROUTES } from "./data/shared/appData";
 import Login from "./pages/login/Login";
 import ForgotPassword from "./pages/forgotPassword/ForgotPassword";
@@ -27,7 +28,9 @@ import NotFound from "./pages/NotFound";
 
 export default function AppRouter() {
   return (
-    <Routes>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <Routes>
       <Route path={ROUTES.ROOT} element={<Navigate to={ROUTES.LOGIN} replace />} />
       <Route path={ROUTES.LOGIN} element={<Login />} />
       <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
@@ -41,7 +44,7 @@ export default function AppRouter() {
         <Route path={ROUTES.PLANS} element={<SubscriptionPlans />} />
         <Route path={ROUTES.ADD_PLAN} element={<AddPlan />} />
         <Route path={ROUTES.EDIT_PLAN} element={<AddPlan />} />
-        {/* <Route path={ROUTES.SUBSCRIPTIONS} element={<SubscriptionManagement />} />
+        <Route path={ROUTES.SUBSCRIPTIONS} element={<SubscriptionManagement />} />
         <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
         <Route path={ROUTES.BANNERS} element={<BannerManagement />} />
         <Route path={ROUTES.REFERRALS} element={<ReferralManagement />} />
@@ -52,10 +55,12 @@ export default function AppRouter() {
         <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
         <Route path={ROUTES.REPORTS} element={<Reports />} />
         <Route path={ROUTES.SETTINGS} element={<GeneralSettings />} />
-        <Route path={ROUTES.PAGES} element={<PageManagement />} /> */}
+        <Route path={ROUTES.PAGES} element={<PageManagement />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />
-    </Routes>
+        </Routes>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }

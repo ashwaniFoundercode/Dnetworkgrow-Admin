@@ -7,6 +7,7 @@ import Input from "../../component/reusableComponent/input";
 import Button from "../../component/reusableComponent/button";
 import { formValidators } from "../../Validator/formValidator";
 import { ROUTES } from "../../data/shared/appData";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 import { FORGOT_PASSWORD_DATA } from "../../data/forgotPassword/forgotPasswordData";
 
 export default function ForgotPassword() {
@@ -20,6 +21,7 @@ export default function ForgotPassword() {
   });
 
   function onSubmit() {
+    showSuccessToast("OTP sent to your mobile number");
     navigate(ROUTES.VERIFY_OTP);
   }
 

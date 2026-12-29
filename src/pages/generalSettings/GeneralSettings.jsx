@@ -1,6 +1,7 @@
 // General Settings page using react-hook-form and formValidator
 import { Controller, useForm } from "react-hook-form";
 import { Lock, Wallet } from "lucide-react";
+import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import PageHeader from "../../component/reusableComponent/pageHeader";
 import Card from "../../component/reusableComponent/card";
@@ -22,10 +23,13 @@ export default function GeneralSettings() {
 
   const newPasswordVal = passwordForm.watch("newPassword");
 
-  function onSaveSettings() {}
+  function onSaveSettings() {
+    showSuccessToast("Withdrawal settings saved successfully");
+  }
 
   function onUpdatePassword() {
     passwordForm.reset();
+    showSuccessToast("Password updated successfully");
   }
 
   return (
