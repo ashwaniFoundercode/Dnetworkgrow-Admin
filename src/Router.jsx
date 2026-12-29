@@ -45,7 +45,7 @@ export default function AppRouter() {
         <Route path={ROUTES.ADD_PLAN} element={<AddPlan />} />
         <Route path={ROUTES.EDIT_PLAN} element={<AddPlan />} />
         <Route path={ROUTES.SUBSCRIPTIONS} element={<SubscriptionManagement />} />
-        <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
+        {/* <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
         <Route path={ROUTES.BANNERS} element={<BannerManagement />} />
         <Route path={ROUTES.REFERRALS} element={<ReferralManagement />} />
         <Route path={ROUTES.COMMISSION} element={<ReferralCommission />} />
@@ -55,7 +55,7 @@ export default function AppRouter() {
         <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
         <Route path={ROUTES.REPORTS} element={<Reports />} />
         <Route path={ROUTES.SETTINGS} element={<GeneralSettings />} />
-        <Route path={ROUTES.PAGES} element={<PageManagement />} />
+        <Route path={ROUTES.PAGES} element={<PageManagement />} /> */}
       </Route>
 
       <Route path="*" element={<NotFound />} />
