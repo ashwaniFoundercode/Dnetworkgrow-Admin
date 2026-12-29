@@ -2,12 +2,12 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import { ROUTES } from "./data/shared/appData";
-import Login from "./pages/login/Login";
+import Login from "./pages/Login/Login";
 import ForgotPassword from "./pages/forgotPassword/ForgotPassword";
 import OtpVerification from "./pages/otpVerification/OtpVerification";
 import ResetPassword from "./pages/resetPassword/ResetPassword";
 import AdminLayout from "./component/layout/AdminLayout";
-import Dashboard from "./pages/dashboard/Dashboard";
+import Dashboard from "./pages/Dashboard/Dashboard";
 import UserManagement from "./pages/userManagement/UserManagement";
 import UserDetails from "./pages/userDetails/UserDetails";
 import SubscriptionPlans from "./pages/subscriptionPlans/SubscriptionPlans";
