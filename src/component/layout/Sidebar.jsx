@@ -1,5 +1,6 @@
 // Fixed/collapsible sidebar with gradient background, white logo box, and 14 menu items + Logout
 // Props: collapsed, mobileOpen, onCloseMobile
+import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -48,6 +49,15 @@ export default function Sidebar({
   const location = useLocation();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
   function isItemActive(path) {
     if (path === ROUTES.DASHBOARD) return location.pathname === ROUTES.DASHBOARD;
     return location.pathname.startsWith(path);
@@ -91,7 +101,7 @@ export default function Sidebar({
         </div>
 
         {/* Menu Items (starts 18px below) */}
-        <nav className="flex-1 overflow-y-auto pt-[18px] pb-4 space-y-1 hide-scrollbar">
+        <nav className="flex-1 overflow-y-auto overscroll-contain pt-[18px] pb-4 space-y-1 hide-scrollbar">
           {SIDEBAR_MENU.map((item) => {
             const IconComponent = ICON_MAP[item.icon] || Home;
             const active = isItemActive(item.path);

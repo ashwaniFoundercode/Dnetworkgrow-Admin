@@ -53,6 +53,7 @@ export default function Calender({
   className = "",
 }) {
   const [open, setOpen] = useState(false);
+  const [openPicker, setOpenPicker] = useState(null);
   const [viewDate, setViewDate] = useState(() => new Date(2026, 11, 1));
   const [hoverDate, setHoverDate] = useState(null);
   const containerRef = useRef(null);
@@ -150,9 +151,90 @@ export default function Calender({
               >
                 <ChevronLeft size={16} />
               </button>
-              <span className="text-[13.5px] font-bold tracking-wide">
-                {MONTHS[month]} {year}
-              </span>
+              <div className="relative flex items-center gap-1.5">
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenPicker((prev) => (prev === "month" ? null : "month"))
+                    }
+                    className="flex items-center gap-1 rounded-md bg-white/15 hover:bg-white/25 px-2 py-0.5 text-[13px] font-bold text-white cursor-pointer transition-colors"
+                  >
+                    <span>{MONTHS[month]}</span>
+                    <ChevronDown
+                      size={12}
+                      className={`transition-transform duration-150 ${
+                        openPicker === "month" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {openPicker === "month" ? (
+                    <div className="absolute left-0 top-full mt-1.5 z-50 w-24 rounded-md border border-line bg-surface py-1 shadow-lg max-h-48 overflow-y-auto">
+                      {MONTHS.map((m, idx) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => {
+                            setViewDate(new Date(year, idx, 1));
+                            setOpenPicker(null);
+                          }}
+                          className={`w-full px-2.5 py-1.5 text-left text-[12.5px] transition-colors cursor-pointer ${
+                            idx === month
+                              ? "bg-primary/10 text-primary font-semibold"
+                              : "text-heading hover:bg-page"
+                          }`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenPicker((prev) => (prev === "year" ? null : "year"))
+                    }
+                    className="flex items-center gap-1 rounded-md bg-white/15 hover:bg-white/25 px-2 py-0.5 text-[13px] font-bold text-white cursor-pointer transition-colors"
+                  >
+                    <span>{year}</span>
+                    <ChevronDown
+                      size={12}
+                      className={`transition-transform duration-150 ${
+                        openPicker === "year" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {openPicker === "year" ? (
+                    <div className="absolute right-0 top-full mt-1.5 z-50 w-20 rounded-md border border-line bg-surface py-1 shadow-lg max-h-48 overflow-y-auto">
+                      {Array.from(
+                        { length: 21 },
+                        (_, i) => new Date().getFullYear() - 10 + i
+                      ).map((y) => (
+                        <button
+                          key={y}
+                          type="button"
+                          onClick={() => {
+                            setViewDate(new Date(y, month, 1));
+                            setOpenPicker(null);
+                          }}
+                          className={`w-full px-2.5 py-1.5 text-left text-[12.5px] transition-colors cursor-pointer ${
+                            y === year
+                              ? "bg-primary/10 text-primary font-semibold"
+                              : "text-heading hover:bg-page"
+                          }`}
+                        >
+                          {y}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setViewDate(new Date(year, month + 1, 1))}

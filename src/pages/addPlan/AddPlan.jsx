@@ -1,6 +1,8 @@
 // Add / Edit Plan page using react-hook-form with live plan preview card
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { motion } from "motion/react";
 import { CheckCircle2, Crown } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import PageHeader from "../../component/reusableComponent/pageHeader";
@@ -12,14 +14,23 @@ import Button from "../../component/reusableComponent/button";
 import { formatCurrency } from "../../component/reusableComponent/format";
 import { buildRules } from "../../Validator/formValidator";
 import { ROUTES } from "../../data/shared/appData";
-import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
+import LoadingSpinner from "../../component/reusableComponent/LoadingSpinner/LoadingSpinner";
+import { getFeaturePlan } from "../../Queries/selectPlanFeatures/getFeaturesPlan";
+import { createPlan } from "../../Queries/selectPlanFeatures/addPlan";
+import { updatePlan } from "../../Queries/selectPlanFeatures/updatePlan";
+import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../component/reusableComponent/toastMessage/toast";
 import { PLANS_DATA } from "../../data/shared/plansData";
-import { DEFAULT_PLAN_FORM, PLAN_FEATURES_LIST } from "../../data/addPlan/addPlanData";
+import { DEFAULT_PLAN_FORM } from "../../data/addPlan/addPlanData";
 
 export default function AddPlan() {
   const { id } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
-  const existingPlan = id ? PLANS_DATA.find((p) => p.id === id) : null;
+  const existingPlan = location.state?.plan || null;
+  const isEditMode = Boolean(id);
 
   const {
     control,
@@ -30,23 +41,52 @@ export default function AddPlan() {
   } = useForm({
     defaultValues: existingPlan
       ? {
-          name: existingPlan.name,
-          price: String(existingPlan.price),
-          validity: String(existingPlan.validity),
-          description: existingPlan.description,
-          popular: existingPlan.popular,
-          status: existingPlan.status,
-          features: PLAN_FEATURES_LIST.slice(0, 7),
-        }
+        name: existingPlan.name || "",
+        price: existingPlan.price !== undefined ? String(existingPlan.price) : "",
+        validity:
+          existingPlan.validityDays !== undefined
+            ? String(existingPlan.validityDays)
+            : "",
+        description: existingPlan.shortDescription || "",
+        popular: Boolean(existingPlan.isPopular),
+        status: existingPlan.isActive ? "Active" : "Inactive",
+        features: Array.isArray(existingPlan.features) ? existingPlan.features : [],
+      }
       : DEFAULT_PLAN_FORM,
   });
 
+  const [featuresList, setFeaturesList] = useState([]);
+  const [featuresLoading, setFeaturesLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function loadFeatures() {
+      setFeaturesLoading(true);
+      try {
+        const res = await getFeaturePlan();
+        if (active) setFeaturesList(res);
+      } catch (err) {
+        if (active) {
+          showErrorToast(err.response?.data?.message || err.message || "Failed to load plan features");
+        }
+      } finally {
+        if (active) setFeaturesLoading(false);
+      }
+    }
+    loadFeatures();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const form = watch();
-  const allSelected = form.features.length === PLAN_FEATURES_LIST.length;
+  const featureKeys = featuresList.map((f, idx) => f?.key || `feature-${idx}`);
+  const allSelected = featuresList.length > 0 && form.features.length === featuresList.length;
   const someSelected = form.features.length > 0 && !allSelected;
 
   function toggleSelectAll() {
-    setValue("features", allSelected ? [] : [...PLAN_FEATURES_LIST]);
+    setValue("features", allSelected ? [] : [...featureKeys]);
   }
 
   function toggleFeature(feature) {
@@ -59,17 +99,53 @@ export default function AddPlan() {
     );
   }
 
-  function onSubmit() {
-    showSuccessToast(
-      existingPlan ? "Plan updated successfully" : "Plan created successfully"
+  async function onSubmit(data) {
+    setSaving(true);
+    try {
+      const payload = {
+        name: data.name.trim(),
+        price: Number(data.price),
+        validityDays: Number(data.validity),
+        shortDescription: data.description.trim(),
+        isPopular: Boolean(data.popular),
+        isActive: data.status === "Active",
+        features: data.features,
+      };
+      if (id) {
+        await updatePlan(id, payload);
+        showSuccessToast("Plan updated successfully");
+      } else {
+        await createPlan(payload);
+        showSuccessToast("Plan created successfully");
+      }
+      navigate(ROUTES.PLANS);
+    } catch (err) {
+      showErrorToast(
+        err.response?.data?.message || err.message || "Failed to save plan"
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (featuresLoading) {
+    return (
+      <PageTransition className="min-h-[65vh] flex items-center justify-center">
+        <LoadingSpinner show={true} size="lg" text="Loading Plan..." />
+      </PageTransition>
     );
-    navigate(ROUTES.PLANS);
   }
 
   return (
     <PageTransition className="space-y-3.5">
+      <LoadingSpinner
+        show={saving}
+        fullScreen
+        size="lg"
+        text={id ? "Updating Plan..." : "Saving Plan..."}
+      />
       <PageHeader
-        title={existingPlan ? "Edit Plan" : "Add New Plan"}
+        title={isEditMode ? "Edit Plan" : "Add New Plan"}
         onBack={() => navigate(ROUTES.PLANS)}
       />
 
@@ -159,11 +235,10 @@ export default function AddPlan() {
                       key={st}
                       type="button"
                       onClick={() => setValue("status", st)}
-                      className={`px-4 py-1.5 text-[12.5px] font-semibold cursor-pointer transition-colors ${
-                        form.status === st
-                          ? "bg-primary text-white"
-                          : "bg-surface text-muted hover:text-heading"
-                      }`}
+                      className={`px-4 py-1.5 text-[12.5px] font-semibold cursor-pointer transition-colors ${form.status === st
+                        ? "bg-primary text-white"
+                        : "bg-surface text-muted hover:text-heading"
+                        }`}
                     >
                       {st}
                     </button>
@@ -174,9 +249,11 @@ export default function AddPlan() {
           </Card>
 
           <Card
+            className={"whitespace-nowrap "}
             title="Select Plan Features"
             headerRight={
               <Checkbox
+                className={`text-[12.5px] whitespace-nowrap`}
                 checked={allSelected}
                 indeterminate={someSelected}
                 onChange={toggleSelectAll}
@@ -184,17 +261,36 @@ export default function AddPlan() {
               />
             }
           >
-            <div className="divide-y divide-line">
-              {PLAN_FEATURES_LIST.map((feature) => (
-                <div key={feature} className="py-2.5">
-                  <Checkbox
-                    checked={form.features.includes(feature)}
-                    onChange={() => toggleFeature(feature)}
-                    label={feature}
-                  />
-                </div>
-              ))}
-            </div>
+            {featuresList.length === 0 ? (
+              <p className="py-6 text-center text-[13px] text-muted">No features found.</p>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.25 }}
+                className="divide-y divide-line"
+              >
+                {featuresList.map((feature, idx) => {
+                  const featureKey = feature?.key || `feature-${idx}`;
+                  const featureLabel = feature?.label || "";
+                  return (
+                    <motion.div
+                      key={featureKey}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.18, delay: idx * 0.03 }}
+                      className="py-2.5"
+                    >
+                      <Checkbox
+                        checked={form.features.includes(featureKey)}
+                        onChange={() => toggleFeature(featureKey)}
+                        label={featureLabel}
+                      />
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            )}
           </Card>
         </div>
 

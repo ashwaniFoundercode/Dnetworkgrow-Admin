@@ -66,17 +66,19 @@ export default function Login() {
 
   return (
     <AuthLayout>
-      <form onSubmit={handleSubmit(onSubmit)} className="w-full">
-        <h1 className="text-[clamp(32px,3.8vw,50px)] font-extrabold text-heading leading-tight">
-          {LOGIN_DATA.title}
-        </h1>
-        <p className="text-[clamp(16px,1.9vw,25px)] text-muted mt-1.5 mb-[clamp(22px,3.8vh,36px)]">
-          {LOGIN_DATA.subtitle}
-        </p>
+      <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-5">
+        <div>
+          <h1 className="text-[32px] font-bold text-heading leading-tight">
+            {LOGIN_DATA.title}
+          </h1>
+          <p className="text-[15px] text-muted mt-1.5">
+            {LOGIN_DATA.subtitle}
+          </p>
+        </div>
 
         {/* Email Address */}
-        <div className="mb-[clamp(16px,2.5vh,24px)]">
-          <label className="block text-[clamp(15px,1.68vw,22px)] font-semibold text-heading mb-2">
+        <div>
+          <label className="block text-[13px] font-semibold text-heading mb-1.5">
             {LOGIN_DATA.emailLabel}
           </label>
           <Controller
@@ -85,16 +87,16 @@ export default function Login() {
             rules={formValidators.email}
             render={({ field }) => (
               <div
-                className={`flex items-center h-[clamp(48px,7vh,58px)] rounded-[10px] border-[1.5px] bg-surface px-5 gap-4 transition-colors focus-within:border-primary ${errors.email ? "border-danger" : "border-[#cbd5e1]"
+                className={`flex items-center h-11 rounded-[10px] border bg-surface px-3.5 gap-3 transition-colors focus-within:border-primary ${errors.email ? "border-danger" : "border-line"
                   }`}
               >
-                <Mail size={24} className="text-muted shrink-0" />
+                <Mail size={17} className="text-muted shrink-0" />
                 <input
                   type="email"
                   value={field.value}
                   onChange={field.onChange}
                   placeholder={LOGIN_DATA.emailPlaceholder}
-                  className="w-full bg-transparent text-[clamp(15px,1.5vw,20px)] text-heading placeholder:text-muted/70 outline-none"
+                  className="w-full bg-transparent text-[14px] text-heading placeholder:text-muted/70 outline-none"
                 />
               </div>
             )}
@@ -105,8 +107,8 @@ export default function Login() {
         </div>
 
         {/* Password */}
-        <div className="mb-[clamp(16px,2.5vh,24px)]">
-          <label className="block text-[clamp(15px,1.68vw,22px)] font-semibold text-heading mb-2">
+        <div>
+          <label className="block text-[13px] font-semibold text-heading mb-1.5">
             {LOGIN_DATA.passwordLabel}
           </label>
           <Controller
@@ -115,16 +117,16 @@ export default function Login() {
             rules={formValidators.password}
             render={({ field }) => (
               <div
-                className={`flex items-center h-[clamp(48px,7vh,58px)] rounded-[10px] border-[1.5px] bg-surface px-5 gap-4 transition-colors focus-within:border-primary ${errors.password ? "border-danger" : "border-[#cbd5e1]"
+                className={`flex items-center h-11 rounded-[10px] border bg-surface px-3.5 gap-3 transition-colors focus-within:border-primary ${errors.password ? "border-danger" : "border-line"
                   }`}
               >
-                <Lock size={24} className="text-muted shrink-0" />
+                <Lock size={17} className="text-muted shrink-0" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={field.value}
                   onChange={field.onChange}
                   placeholder={LOGIN_DATA.passwordPlaceholder}
-                  className="w-full bg-transparent text-[clamp(15px,1.5vw,20px)] text-heading placeholder:text-muted/70 outline-none"
+                  className="w-full bg-transparent text-[14px] text-heading placeholder:text-muted/70 outline-none"
                 />
                 <button
                   type="button"
@@ -132,7 +134,7 @@ export default function Login() {
                   className="text-muted hover:text-heading cursor-pointer shrink-0"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeOff size={22} /> : <Eye size={22} />}
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
             )}
@@ -143,7 +145,7 @@ export default function Login() {
         </div>
 
         {/* Remember me & Forgot Password */}
-        <div className="flex items-center justify-between mb-[clamp(20px,3.2vh,32px)]">
+        <div className="flex items-center justify-between">
           <Controller
             name="remember"
             control={control}
@@ -157,7 +159,7 @@ export default function Login() {
           />
           <Link
             to={ROUTES.FORGOT_PASSWORD}
-            className="text-[clamp(14px,1.5vw,20px)] font-bold text-primary hover:underline"
+            className="text-[14px] font-semibold text-primary hover:underline"
           >
             {LOGIN_DATA.forgotLink}
           </Link>
@@ -167,7 +169,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full h-[clamp(48px,7.2vh,59px)] rounded-[10px] bg-primary hover:bg-primary/90 disabled:opacity-70 disabled:cursor-not-allowed text-white text-[clamp(17px,1.75vw,23px)] font-bold transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-2.5"
+          className="w-full h-[52px] rounded-[10px] bg-primary hover:bg-primary/90 disabled:opacity-70 disabled:cursor-not-allowed text-white text-[15px] font-bold transition-colors cursor-pointer shadow-sm flex items-center justify-center gap-2.5"
         >
           {isLoading ? (
             <>

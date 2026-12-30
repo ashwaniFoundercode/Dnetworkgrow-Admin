@@ -23,9 +23,8 @@ export default function Input({
         </label>
       ) : null}
       <div
-        className={`flex items-center h-10 rounded-md border bg-surface px-3 gap-2.5 transition-colors focus-within:border-primary ${
-          error ? "border-danger" : "border-line"
-        } ${disabled ? "bg-page/60 opacity-75" : ""}`}
+        className={`flex items-center h-10 rounded-md border bg-surface px-3 gap-2.5 transition-colors focus-within:border-primary ${error ? "border-danger" : "border-line"
+          } ${disabled ? "bg-page/60 opacity-75" : ""}`}
       >
         {icon ? <span className="text-muted shrink-0 flex items-center">{icon}</span> : null}
         {prefix ? (
@@ -39,6 +38,7 @@ export default function Input({
           onChange={onChange}
           placeholder={placeholder}
           disabled={disabled}
+          maxLength={10}
           className="w-full bg-transparent text-[13px] text-heading placeholder:text-muted/70 outline-none"
         />
         {rightElement ? <span className="shrink-0 flex items-center">{rightElement}</span> : null}

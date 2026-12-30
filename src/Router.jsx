@@ -1,6 +1,7 @@
 // All application routes are defined here
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { MotionConfig } from "motion/react";
+import useScrollTop from "./hook/scroolToTop";
 import { ROUTES } from "./data/shared/appData";
 import Login from "./pages/login/Login";
 import ForgotPassword from "./pages/forgotPassword/ForgotPassword";
@@ -34,45 +35,51 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+function ScrollToTop() {
+  useScrollTop();
+  return null;
+}
+
 export default function AppRouter() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
-      <Route path={ROUTES.ROOT} element={<Navigate to={ROUTES.LOGIN} replace />} />
-      <Route path={ROUTES.LOGIN} element={<Login />} />
-      <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
-      <Route path={ROUTES.VERIFY_OTP} element={<OtpVerification />} />
-      <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
+          <Route path={ROUTES.ROOT} element={<Navigate to={ROUTES.LOGIN} replace />} />
+          <Route path={ROUTES.LOGIN} element={<Login />} />
+          <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
+          <Route path={ROUTES.VERIFY_OTP} element={<OtpVerification />} />
+          <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
 
-      <Route
-        element={
-          <ProtectedRoute>
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path={ROUTES.DASHBOARD} element={<Dashboard />} />
-        <Route path={ROUTES.USERS} element={<UserManagement />} />
-        <Route path={ROUTES.USER_DETAILS} element={<UserDetails />} />
-        <Route path={ROUTES.PLANS} element={<SubscriptionPlans />} />
-        <Route path={ROUTES.ADD_PLAN} element={<AddPlan />} />
-        <Route path={ROUTES.EDIT_PLAN} element={<AddPlan />} />
-        <Route path={ROUTES.SUBSCRIPTIONS} element={<SubscriptionManagement />} />
-        {/* <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
-        <Route path={ROUTES.BANNERS} element={<BannerManagement />} />
-        <Route path={ROUTES.REFERRALS} element={<ReferralManagement />} />
-        <Route path={ROUTES.COMMISSION} element={<ReferralCommission />} />
-        <Route path={ROUTES.WALLETS} element={<WalletManagement />} />
-        <Route path={ROUTES.WALLET_LEDGER} element={<WalletLedger />} />
-        <Route path={ROUTES.WITHDRAWALS} element={<WithdrawalManagement />} />
-        <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
-        <Route path={ROUTES.REPORTS} element={<Reports />} />
-        <Route path={ROUTES.SETTINGS} element={<GeneralSettings />} />
-        <Route path={ROUTES.PAGES} element={<PageManagement />} /> */}
-      </Route>
+          <Route
+            element={
+              <ProtectedRoute>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path={ROUTES.DASHBOARD} element={<Dashboard />} />
+            <Route path={ROUTES.USERS} element={<UserManagement />} />
+            <Route path={ROUTES.USER_DETAILS} element={<UserDetails />} />
+            <Route path={ROUTES.PLANS} element={<SubscriptionPlans />} />
+            <Route path={ROUTES.ADD_PLAN} element={<AddPlan />} />
+            <Route path={ROUTES.EDIT_PLAN} element={<AddPlan />} />
+            <Route path={ROUTES.SUBSCRIPTIONS} element={<SubscriptionManagement />} />
+            <Route path={ROUTES.PAYMENTS} element={<PaymentTransactions />} />
+            <Route path={ROUTES.BANNERS} element={<BannerManagement />} />
+            <Route path={ROUTES.REFERRALS} element={<ReferralManagement />} />
+            <Route path={ROUTES.COMMISSION} element={<ReferralCommission />} />
+            {/* <Route path={ROUTES.WALLETS} element={<WalletManagement />} />
+            <Route path={ROUTES.WALLET_LEDGER} element={<WalletLedger />} />
+            <Route path={ROUTES.WITHDRAWALS} element={<WithdrawalManagement />} />
+            <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
+            <Route path={ROUTES.REPORTS} element={<Reports />} />
+            <Route path={ROUTES.SETTINGS} element={<GeneralSettings />} />
+            <Route path={ROUTES.PAGES} element={<PageManagement />} /> */}
+          </Route>
 
-      <Route path="*" element={<NotFound />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </MotionConfig>

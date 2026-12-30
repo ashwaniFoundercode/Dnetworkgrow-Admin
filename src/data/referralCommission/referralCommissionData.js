@@ -1,14 +1,12 @@
-// Data for Referral Commission Settings page
-import { PLANS_DATA } from "../shared/plansData";
-
+// Default configuration for Referral Commission Settings page (values come from API)
 export const INITIAL_COMMISSION_SETTINGS = {
-  referralEnabled: true,
-  commissionType: "fixed",
+  commissionType: "",
+  referralEnabled: false,
   applicableOn: {
-    newSubscription: true,
+    newSubscription: false,
     renewal: false,
     upgrade: false,
   },
 };
 
-export const INITIAL_PLAN_COMMISSIONS = PLANS_DATA;
+export const INITIAL_PLAN_COMMISSIONS = [];

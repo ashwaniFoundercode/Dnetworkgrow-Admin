@@ -1,11 +1,24 @@
-const apis={
-BASEURL:"https://dnetworkgrow.toppergyan.com/api",
-LOGIN:"/auth/admin-login",
-FORGET_PASSWORD:"/admin-forgot-password/send-otp",
-VERIFY_PASSWORD:"/auth/admin-forgot-password/verify-otp",
-RESET_PASSWORD:"/auth/admin-forgot-password/reset",
+const apis = {
+    BASEURL: "https://dnetworkgrow.toppergyan.com/api",
+    LOGIN: "/auth/admin-login",
+    DASHBOARD: "/admin/dashboard",
+    SELECTPLANFEATURES: "/admin/plans/features",
+    ADDPLAN: "/admin/plans",
+    PLAN: "/admin/plans",
+    REFERRALCOMMISSIONSETTINGS: "/admin/commission-settings",
+    PLANWISECOMMISSION: "/admin/commission-settings/plan-wise",
 
-DASHBOARD:"/dashboard",
+
+
+
+
+
+
+
+    FORGET_PASSWORD: "/admin-forgot-password/send-otp",
+    VERIFY_PASSWORD: "/auth/admin-forgot-password/verify-otp",
+    RESET_PASSWORD: "/auth/admin-forgot-password/reset",
+
 
 
 }

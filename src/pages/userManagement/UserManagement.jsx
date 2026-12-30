@@ -153,7 +153,11 @@ export default function UserManagement() {
           />
         </FilterBar>
 
-        <Table columns={columns} rows={filteredRows} />
+        <Table
+          columns={columns}
+          rows={filteredRows}
+          onRowClick={(row) => navigate(`/users/${row.id}`)}
+        />
 
         <Pagination
           currentPage={currentPage}

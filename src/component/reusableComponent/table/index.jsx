@@ -4,7 +4,12 @@ export default function Table({
   columns = [],
   rows = [],
   emptyText = "No records found",
+  onRowClick,
+
 }) {
+
+
+  console.log("col", rows[0].commissionValue)
   return (
     <div className="w-full overflow-x-auto hide-scrollbar">
       <table className="w-full border-collapse text-left">
@@ -39,7 +44,9 @@ export default function Table({
             rows.map((row, rowIndex) => (
               <tr
                 key={row.id || rowIndex}
-                className="border-b border-line/80 hover:bg-page/40 transition-colors min-h-[44px]"
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={`border-b border-line/80 hover:bg-page/40 transition-colors min-h-[44px] ${onRowClick ? "cursor-pointer" : ""
+                  }`}
               >
                 {columns.map((col) => (
                   <td
@@ -51,7 +58,8 @@ export default function Table({
                         : "text-left"
                       }`}
                   >
-                    {col.render ? col.render(row, rowIndex) : row[col.key]}
+                    {/* {col.render ? col.render(row, rowIndex) : commissionType === "percentage" ? `${row[col.key].commissionValue} %` : `₹ ${row[col.key].commissionValue}`} */}
+                    {col.render ? col.render(row, rowIndex) : commissionType === "percentage" ? `${row[col.key].commissionValue} %` : `₹ ${row[col.key].commissionValue}`}
                   </td>
                 ))}
               </tr>

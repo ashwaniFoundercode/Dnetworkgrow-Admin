@@ -1,8 +1,19 @@
 // Referral Commission Settings page using react-hook-form for Edit Commission modal
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pencil } from "lucide-react";
-import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
+import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../component/reusableComponent/toastMessage/toast";
+import LoadingSpinner from "../../component/reusableComponent/LoadingSpinner/LoadingSpinner";
+import { getReferralCommissionSettings } from "../../Queries/referralCommission/getReferralCommissionSettings";
+import { saveReferralCommissionSettings } from "../../Queries/referralCommission/saveReferralCommissionSettings";
+import { getPlanWiseCommission } from "../../Queries/referralCommission/getPlanWiseCommission";
+import { updatePlanWiseCommission } from "../../Queries/referralCommission/updatePlanWiseCommission";
+import FilterBar from "../../component/reusableComponent/filterBar";
+import SearchBox from "../../component/reusableComponent/searchBox";
+import Select from "../../component/reusableComponent/select";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import PageHeader from "../../component/reusableComponent/pageHeader";
 import Card from "../../component/reusableComponent/card";
@@ -24,41 +35,184 @@ import {
 
 export default function ReferralCommission() {
   const [settings, setSettings] = useState(INITIAL_COMMISSION_SETTINGS);
+  const [loading, setLoading] = useState(true);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [savingPlan, setSavingPlan] = useState(false);
   const [plans, setPlans] = useState(INITIAL_PLAN_COMMISSIONS);
+  const [plansLoading, setPlansLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [editTarget, setEditTarget] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setCurrentPage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadPlanWise() {
+      setPlansLoading(true);
+      try {
+        const params = {
+          page: currentPage,
+          limit,
+          ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+          ...(statusFilter ? { status: statusFilter.toLowerCase() } : {}),
+        };
+        const res = await getPlanWiseCommission(params);
+        if (!active) return;
+        setPlans(Array.isArray(res?.data) ? res.data : []);
+        const apiTotalPages = Math.max(1, Number(res?.pagination?.totalPages) || 1);
+        setTotalPages(apiTotalPages);
+        if (currentPage > apiTotalPages) setCurrentPage(apiTotalPages);
+      } catch (err) {
+        if (active) {
+          showErrorToast(
+            err.response?.data?.message || err.message || "Failed to load plan-wise commissions"
+          );
+        }
+      } finally {
+        if (active) setPlansLoading(false);
+      }
+    }
+    loadPlanWise();
+    return () => {
+      active = false;
+    };
+  }, [currentPage, limit, debouncedSearch, statusFilter]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadSettings() {
+      setLoading(true);
+      try {
+        const res = await getReferralCommissionSettings();
+        if (active && res) {
+          setSettings((prev) => ({
+            ...prev,
+            commissionType: res.commissionType || prev.commissionType,
+            referralEnabled: res.referralEnabled ?? prev.referralEnabled,
+            applicableOn: {
+              newSubscription: res.newSubscription ?? prev.applicableOn.newSubscription,
+              renewal: res.renewal ?? prev.applicableOn.renewal,
+              upgrade: res.upgrade ?? prev.applicableOn.upgrade,
+            },
+          }));
+        }
+      } catch (err) {
+        if (active) {
+          showErrorToast(
+            err.response?.data?.message || err.message || "Failed to load commission settings"
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadSettings();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const {
     control,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm({ defaultValues: { commission: "" } });
+  } = useForm({ defaultValues: { commission: "", status: false } });
 
   function openEdit(plan) {
     setEditTarget(plan);
-    reset({ commission: String(plan.commission) });
+    reset({
+      commission: String(plan?.commissionValue ?? ""),
+      status: plan?.status === "active",
+    });
   }
 
-  function onSaveCommission(data) {
+  async function onSaveCommission(data) {
     if (!editTarget) return;
-    setPlans((prev) =>
-      prev.map((p) =>
-        p.id === editTarget.id
-          ? { ...p, commission: Number(data.commission) || 0 }
-          : p
-      )
-    );
-    setEditTarget(null);
-    showSuccessToast("Commission updated successfully");
+    setSavingPlan(true);
+    try {
+      const payload = {
+        commissionValue: Number(data.commission) || 0,
+        isEnabled: Boolean(data.status),
+      };
+      const res = await updatePlanWiseCommission(editTarget.durationId, payload);
+      setPlans((prev) =>
+        prev.map((p) =>
+          p.durationId === editTarget.durationId
+            ? {
+              ...p,
+              commissionValue: payload.commissionValue,
+              commissionEnabled: payload.isEnabled,
+              status: payload.isEnabled ? "active" : "inactive",
+            }
+            : p
+        )
+      );
+      setEditTarget(null);
+      showSuccessToast(res?.message || "Plan commission updated");
+    } catch (err) {
+      showErrorToast(
+        err.response?.data?.message || err.message || "Failed to update plan commission"
+      );
+    } finally {
+      setSavingPlan(false);
+    }
+  }
+
+  function handleResetFilters() {
+    setSearch("");
+    setDebouncedSearch("");
+    setStatusFilter("");
+    setCurrentPage(1);
   }
 
   const columns = [
-    { key: "name", label: "Plan Name", render: (row) => <span className="font-semibold">{row.name}</span> },
-    { key: "price", label: "Plan Price", render: (row) => formatCurrency(row.price) },
-    { key: "validity", label: "Validity", render: (row) => `${row.validity} Days` },
-    { key: "commission", label: "Commission", render: (row) => formatCurrency(row.commission) },
-    { key: "status", label: "Status", align: "center", render: (row) => <Badge status={row.status} /> },
+    {
+      key: "planName",
+      label: "Plan Name",
+      render: (row) => <span className="font-semibold">{row?.planName || ""}</span>,
+    },
+    {
+      key: "price",
+      label: "Plan Price",
+      render: (row) =>
+        row?.price !== undefined && row?.price !== null ? formatCurrency(Number(row.price)) : "",
+    },
+    {
+      key: "validityDays",
+      label: "Validity",
+      render: (row) => (row?.validityDays ? `${row.validityDays} Days` : ""),
+    },
+    {
+      key: "commissionValue",
+      label: "Commission",
+      render: (row) => {
+        if (row?.commissionValue === undefined || row?.commissionValue === null) return "";
+        return settings.commissionType === "percentage"
+          ? `${row.commissionValue}%`
+          : formatCurrency(Number(row.commissionValue));
+      },
+    },
+    {
+      key: "status",
+      label: "Status",
+      align: "center",
+      render: (row) => (
+        <Badge status={row?.status === "active" ? "Active" : "Inactive"} />
+      ),
+    },
     {
       key: "action",
       label: "Action",
@@ -71,8 +225,45 @@ export default function ReferralCommission() {
     },
   ];
 
+  if (loading) {
+    return (
+      <PageTransition className="min-h-[65vh] flex items-center justify-center">
+        <LoadingSpinner show={true} size="lg" text="Loading Commission Settings..." />
+      </PageTransition>
+    );
+  }
+
+  async function handleSaveSettings() {
+    setSavingSettings(true);
+    try {
+      const payload = {
+        commissionType: settings.commissionType,
+        referralEnabled: Boolean(settings.referralEnabled),
+        newSubscription: Boolean(settings.applicableOn.newSubscription),
+        renewal: Boolean(settings.applicableOn.renewal),
+        upgrade: Boolean(settings.applicableOn.upgrade),
+      };
+      await saveReferralCommissionSettings(payload);
+      showSuccessToast("Commission settings saved successfully");
+    } catch (err) {
+      showErrorToast(
+        err.response?.data?.message || err.message || "Failed to save commission settings"
+      );
+    } finally {
+      setSavingSettings(false);
+    }
+
+
+  }
+
   return (
     <PageTransition className="space-y-3.5">
+      <LoadingSpinner
+        show={savingSettings || savingPlan}
+        fullScreen
+        size="lg"
+        text={savingPlan ? "Updating Commission..." : "Saving Settings..."}
+      />
       <PageHeader title="Referral Commission Settings" />
 
       <Card>
@@ -141,24 +332,56 @@ export default function ReferralCommission() {
             />
           </div>
 
-          <Button>Save Settings</Button>
+          <Button onClick={handleSaveSettings} disabled={savingSettings}>
+            Save Settings
+          </Button>
         </div>
       </Card>
 
       <Card title="Plan-Wise Commission">
-        <Table columns={columns} rows={plans} />
+        {/* <FilterBar onReset={handleResetFilters}>
+          <SearchBox
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search plan name or price"
+            className="w-full sm:w-[240px]"
+          />
+          <Select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            options={["Active", "Inactive"]}
+            placeholder="Status"
+            className="w-full sm:w-[140px]"
+          />
+        </FilterBar> */}
+
+        {plansLoading ? (
+          <div className="py-10 flex items-center justify-center">
+            <LoadingSpinner show={true} size="md" text="Loading Plan Commissions..." />
+          </div>
+        ) : (
+          <Table columns={columns} rows={plans} commissionType={settings?.commissionType} />
+        )}
+
         <Pagination
           currentPage={currentPage}
-          totalPages={1}
-          onPageChange={setCurrentPage}
-          showingText={`Showing 1–${plans.length} of ${plans.length} plans`}
+          totalPages={totalPages}
+          onPageChange={(page) => setCurrentPage(Math.max(1, Math.min(page, totalPages)))}
+          rowsPerPage={limit}
+          onRowsPerPageChange={(val) => {
+            setLimit(val);
+            setCurrentPage(1);
+          }}
         />
       </Card>
 
       <Modal
         isOpen={Boolean(editTarget)}
         onClose={() => setEditTarget(null)}
-        title={`Edit Commission — ${editTarget?.name || ""}`}
+        title={`Edit Commission — ${editTarget?.planName || ""}`}
         width={420}
         footer={
           <>
@@ -169,7 +392,7 @@ export default function ReferralCommission() {
           </>
         }
       >
-        <form onSubmit={handleSubmit(onSaveCommission)}>
+        <form onSubmit={handleSubmit(onSaveCommission)} className="space-y-4">
           <Controller
             name="commission"
             control={control}
@@ -182,6 +405,18 @@ export default function ReferralCommission() {
                 onChange={field.onChange}
                 error={errors.commission?.message}
               />
+            )}
+          />
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-[13.5px] font-semibold text-heading">
+                  Status (Active)
+                </span>
+                <Toggle checked={field.value} onChange={field.onChange} />
+              </div>
             )}
           />
         </form>
