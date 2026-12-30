@@ -90,21 +90,14 @@ const LoadingSpinner = ({
           className="absolute inset-2 rounded-full border-[2.5px] border-sky/30 border-b-secondary border-l-primary"
         />
 
-        {/* Center 3D Floating Gem */}
-        <motion.div
-          animate={
-            shouldReduce
-              ? {}
-              : {
-                  rotateY: [0, 180, 360],
-                  scale: [0.95, 1.08, 0.95],
-                }
-          }
-          transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-          className={`${cfg.core} rounded-xl bg-gradient-to-br from-primary-dark via-primary to-sky shadow-[0_8px_20px_rgba(0,71,225,0.4)] flex items-center justify-center`}
-        >
-          <span className="h-2 w-2 rounded-full bg-secondary shadow-[0_0_8px_#ff8a1f]" />
-        </motion.div>
+        {/* Center Floating Favicon */}
+        <motion.img
+          src="/flaticon.png"
+          alt="Loading"
+          animate={shouldReduce ? {} : { y: [-2, 2, -2] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          className={`${cfg.core} object-contain select-none drop-shadow-[0_4px_12px_rgba(0,71,225,0.35)]`}
+        />
       </div>
 
       {/* Text */}

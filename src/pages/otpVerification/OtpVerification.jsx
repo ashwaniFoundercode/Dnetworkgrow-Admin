@@ -131,7 +131,7 @@ export default function OtpVerification() {
           <label className="block text-[13px] font-semibold text-heading mb-2">
             {OTP_DATA.otpLabel}
           </label>
-          <div className="grid grid-cols-6 gap-2.5">
+          <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
             {digits.map((digit, index) => (
               <motion.input
                 key={index}
@@ -150,7 +150,7 @@ export default function OtpVerification() {
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
                 onPaste={handlePaste}
-                className={`h-13 w-full rounded-xl border-2 text-center text-[20px] font-bold text-heading outline-none transition-all ${
+                className={`aspect-square w-full max-w-[56px] mx-auto rounded-xl border-2 text-center text-[18px] sm:text-[20px] font-bold text-heading outline-none transition-all ${
                   digit
                     ? "border-primary bg-primary-light/25 shadow-[0_0_0_3px_rgba(0,71,225,0.1)]"
                     : "border-line bg-surface focus:border-primary focus:shadow-[0_0_0_3px_rgba(0,71,225,0.1)]"

@@ -22,7 +22,6 @@ import {
   showErrorToast,
   showSuccessToast,
 } from "../../component/reusableComponent/toastMessage/toast";
-import { PLANS_DATA } from "../../data/shared/plansData";
 import { DEFAULT_PLAN_FORM } from "../../data/addPlan/addPlanData";
 
 export default function AddPlan() {
@@ -128,14 +127,6 @@ export default function AddPlan() {
     }
   }
 
-  if (featuresLoading) {
-    return (
-      <PageTransition className="min-h-[65vh] flex items-center justify-center">
-        <LoadingSpinner show={true} size="lg" text="Loading Plan..." />
-      </PageTransition>
-    );
-  }
-
   return (
     <PageTransition className="space-y-3.5">
       <LoadingSpinner
@@ -144,10 +135,20 @@ export default function AddPlan() {
         size="lg"
         text={id ? "Updating Plan..." : "Saving Plan..."}
       />
-      <PageHeader
-        title={isEditMode ? "Edit Plan" : "Add New Plan"}
-        onBack={() => navigate(ROUTES.PLANS)}
-      />
+      {featuresLoading ? (
+        <div className="min-h-[65vh] flex items-center justify-center">
+          <LoadingSpinner
+            show={true}
+            size="lg"
+            text={isEditMode ? "Loading Plan..." : "Loading Features..."}
+          />
+        </div>
+      ) : (
+        <>
+          <PageHeader
+            title={isEditMode ? "Edit Plan" : "Add New Plan"}
+            onBack={() => navigate(ROUTES.PLANS)}
+          />
 
       <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-8 space-y-4">
@@ -346,6 +347,8 @@ export default function AddPlan() {
           </div>
         </div>
       </form>
+        </>
+      )}
     </PageTransition>
   );
 }

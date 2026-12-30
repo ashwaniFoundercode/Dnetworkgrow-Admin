@@ -56,8 +56,7 @@ export default function Table({
                         : "text-left"
                       }`}
                   >
-                    {/* {col.render ? col.render(row, rowIndex) : commissionType === "percentage" ? `${row[col.key].commissionValue} %` : `₹ ${row[col.key].commissionValue}`} */}
-                    {col.render ? col.render(row, rowIndex) : commissionType === "percentage" ? `${row[col.key].commissionValue} %` : `₹ ${row[col.key].commissionValue}`}
+                    {col.render ? col.render(row, rowIndex) : row[col.key]}
                   </td>
                 ))}
               </tr>

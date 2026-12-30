@@ -225,14 +225,6 @@ export default function ReferralCommission() {
     },
   ];
 
-  if (loading) {
-    return (
-      <PageTransition className="min-h-[65vh] flex items-center justify-center">
-        <LoadingSpinner show={true} size="lg" text="Loading Commission Settings..." />
-      </PageTransition>
-    );
-  }
-
   async function handleSaveSettings() {
     setSavingSettings(true);
     try {
@@ -264,7 +256,13 @@ export default function ReferralCommission() {
         size="lg"
         text={savingPlan ? "Updating Commission..." : "Saving Settings..."}
       />
-      <PageHeader title="Referral Commission Settings" />
+      {loading ? (
+        <div className="min-h-[65vh] flex items-center justify-center">
+          <LoadingSpinner show={true} size="lg" text="Loading Commission Settings..." />
+        </div>
+      ) : (
+        <>
+          <PageHeader title="Referral Commission Settings" />
 
       <Card>
         <div className="flex flex-wrap items-center gap-6 pb-4 border-b border-line">
@@ -421,6 +419,8 @@ export default function ReferralCommission() {
           />
         </form>
       </Modal>
+        </>
+      )}
     </PageTransition>
   );
 }

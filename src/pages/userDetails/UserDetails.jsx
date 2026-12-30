@@ -109,27 +109,39 @@ export default function UserDetails() {
           </div>
         </Card>
 
-        <div className="lg:col-span-5 rounded-[10px] p-5 text-white bg-gradient-to-br from-[#0055ff] to-[#0036b0] shadow-sm flex flex-col justify-between">
-          <div>
-            <p className="text-[13px] font-medium text-white/85">Current Subscription</p>
+        <div className="lg:col-span-5 relative overflow-hidden rounded-[12px] p-5 text-white bg-gradient-to-br from-[#0055ff] to-[#0036b0] shadow-sm flex flex-col justify-between">
+          {/* Top-right subtle concentric arcs */}
+          <svg
+            viewBox="0 0 160 120"
+            className="absolute top-0 right-0 w-40 h-32 opacity-20 pointer-events-none"
+            fill="none"
+          >
+            <circle cx="150" cy="10" r="45" stroke="#ffffff" strokeWidth="1" />
+            <circle cx="150" cy="10" r="70" stroke="#ffffff" strokeWidth="1" />
+            <circle cx="150" cy="10" r="95" stroke="#ffffff" strokeWidth="1" />
+            <circle cx="150" cy="10" r="120" stroke="#ffffff" strokeWidth="1" />
+          </svg>
+
+          <div className="relative z-10">
+            <p className="text-[13px] font-semibold text-white/90">Current Subscription</p>
             <div className="flex items-center gap-2.5 mt-2">
-              <Crown size={20} className="text-secondary shrink-0" />
-              <span className="text-[18px] font-bold">{user.plan} Plan</span>
+              <Crown size={20} fill="#f59e0b" className="text-[#f59e0b] shrink-0" />
+              <span className="text-[19px] font-bold">{user.plan} Plan</span>
               <Badge status="Active" />
             </div>
             <p className="text-[28px] font-bold mt-2">
-              ₹599 <span className="text-[14px] font-normal text-white/85">/ 30 days</span>
+              ₹599 <span className="text-[14px] font-semibold text-white/90">/ 30 days</span>
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mt-4 pt-3 border-t border-white/20">
-            <div>
+          <div className="relative z-10 grid grid-cols-2 divide-x divide-white/25 mt-5">
+            <div className="pr-4">
               <p className="text-[11px] text-white/80">Activation Date</p>
-              <p className="text-[13px] font-semibold mt-0.5">28 Dec 2026</p>
+              <p className="text-[14px] font-bold mt-0.5">28 Dec 2026</p>
             </div>
-            <div>
+            <div className="pl-5">
               <p className="text-[11px] text-white/80">Expiry Date</p>
-              <p className="text-[13px] font-semibold mt-0.5">27 Jan 2027</p>
+              <p className="text-[14px] font-bold mt-0.5">27 Jan 2027</p>
             </div>
           </div>
         </div>

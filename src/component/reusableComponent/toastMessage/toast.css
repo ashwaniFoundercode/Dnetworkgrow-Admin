@@ -42,9 +42,10 @@
 }
 
 .app-toast-container .Toastify__toast-body {
+  flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  padding: 0 0.35rem;
+  padding: 0 0.5rem 0 0.25rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -80,7 +81,8 @@
   .app-toast-container .Toastify__toast {
     min-height: 3.1rem;
     margin-bottom: 0.5rem;
-    padding: 0.625rem 0.75rem;
+    padding: 0.625rem 0.875rem;
+    gap: 0.5rem;
     font-size: 0.8125rem;
   }
 }
