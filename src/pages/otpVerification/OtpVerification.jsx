@@ -1,7 +1,7 @@
 // OTP Verification screen with 6-digit auto-focus, backspace, and paste support
 import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { MessageSquareText } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Loader2, MessageSquareText } from "lucide-react";
 import AuthLayout from "../../component/layout/AuthLayout";
 import Button from "../../component/reusableComponent/button";
 import { ROUTES } from "../../data/shared/appData";
@@ -10,10 +10,14 @@ import {
   showSuccessToast,
 } from "../../component/reusableComponent/toastMessage/toast";
 import { OTP_DATA } from "../../data/otpVerification/otpVerificationData";
+import { verifyOTP } from "../../Queries/auth/verifyOTP";
 
 export default function OtpVerification() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const mobile = location.state?.mobile || "";
   const [digits, setDigits] = useState(Array(OTP_DATA.otpLength).fill(""));
+  const [isLoading, setIsLoading] = useState(false);
   const inputRefs = useRef([]);
 
   function handleChange(index, value) {
@@ -49,14 +53,32 @@ export default function OtpVerification() {
     inputRefs.current[focusIndex]?.focus();
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (otp.some((digit) => !digit)) {
+    if (digits.some((digit) => !digit)) {
       showErrorToast("Please enter the complete OTP");
       return;
     }
-    showSuccessToast("OTP verified successfully");
-    navigate(ROUTES.RESET_PASSWORD);
+    setIsLoading(true);
+    try {
+      const res = await verifyOTP({
+        mobile,
+        otp: digits.join(""),
+      });
+      if (!res?.resetToken) {
+        showErrorToast("Verification failed: missing reset token");
+        return;
+      }
+      localStorage.setItem("resetToken", res.resetToken);
+      showSuccessToast(res?.message || "OTP verified successfully");
+      navigate(ROUTES.RESET_PASSWORD);
+    } catch (err) {
+      showErrorToast(
+        err.response?.data?.message || err.message || "Invalid OTP. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -103,8 +125,21 @@ export default function OtpVerification() {
           </div>
         </div>
 
-        <Button type="submit" size="lg" fullWidth className="h-[52px] text-[15px]">
-          {OTP_DATA.submitText}
+        <Button
+          type="submit"
+          size="lg"
+          fullWidth
+          disabled={isLoading}
+          className="h-[52px] text-[15px]"
+        >
+          {isLoading ? (
+            <span className="inline-flex items-center gap-2">
+              <Loader2 size={18} className="animate-spin" />
+              Verifying...
+            </span>
+          ) : (
+            OTP_DATA.submitText
+          )}
         </Button>
 
         <p className="text-center text-[13px] text-muted">

@@ -7,6 +7,9 @@ const apis = {
     PLAN: "/admin/plans",
     REFERRALCOMMISSIONSETTINGS: "/admin/commission-settings",
     PLANWISECOMMISSION: "/admin/commission-settings/plan-wise",
+    FORGETPASSWORDPHONE: "/auth/admin-forgot-password/send-otp",
+    VERIFYOTP: "/auth/admin-forgot-password/verify-otp",
+    PASSWORDRESET: "/auth/admin-forgot-password/reset",
 
 
 
@@ -14,8 +17,7 @@ const apis = {
 
 
 
-
-    FORGET_PASSWORD: "/admin-forgot-password/send-otp",
+    FORGET_PASSWORD: "/auth/admin-forgot-password/send-otp",
     VERIFY_PASSWORD: "/auth/admin-forgot-password/verify-otp",
     RESET_PASSWORD: "/auth/admin-forgot-password/reset",
 

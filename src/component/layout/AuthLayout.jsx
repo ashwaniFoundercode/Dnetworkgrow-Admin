@@ -9,12 +9,12 @@ export default function AuthLayout({ children }) {
       {/* Left Branding Panel (48.5% on desktop, hidden below 1024px) */}
       <div className="hidden lg:flex lg:w-[48.5%] relative overflow-hidden bg-gradient-to-br from-[#001d6e] via-[#002f96] to-[#0047e1] flex-col justify-between px-[clamp(28px,3.97vw,52px)] py-[clamp(32px,8.5vh,70px)] text-white">
         {/* Top Logo Card + Headings */}
-        <div className="relative z-10">
+        <div className="relative z-10 relative left-18">
           <div className="inline-flex items-center justify-center bg-white rounded-[16px] px-6 shadow-lg w-[clamp(280px,30vw,393px)] h-[clamp(68px,11.3vh,93px)]">
             <img
               src={logoImg}
               alt={BRAND.name}
-              className="h-[clamp(42px,6.5vh,58px)] w-auto max-w-full object-contain shrink-0"
+              className="h-full w-full object-contain shrink-0"
             />
           </div>
 
@@ -87,7 +87,7 @@ export default function AuthLayout({ children }) {
       </div>
 
       {/* Right Form Panel */}
-      <div className="w-full lg:w-[51.5%] flex flex-col items-center lg:items-start justify-center px-6 sm:px-10 lg:pl-[clamp(36px,5.4vw,71px)] lg:pr-10 bg-[#f8fafc] min-h-screen lg:min-h-0">
+      <div className="w-full lg:w-[51.5%] flex flex-col items-center justify-center px-6 sm:px-10 bg-[#f8fafc] min-h-screen lg:min-h-0">
         <div className="flex lg:hidden items-center justify-center mb-8">
           <img
             src={logoImg}

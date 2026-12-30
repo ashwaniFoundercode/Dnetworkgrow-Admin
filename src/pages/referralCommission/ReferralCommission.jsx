@@ -363,7 +363,7 @@ export default function ReferralCommission() {
             <LoadingSpinner show={true} size="md" text="Loading Plan Commissions..." />
           </div>
         ) : (
-          <Table columns={columns} rows={plans} commissionType={settings?.commissionType} />
+          <Table columns={columns} rows={plans} />
         )}
 
         <Pagination

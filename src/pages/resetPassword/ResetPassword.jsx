@@ -1,17 +1,23 @@
 // Reset Password screen using react-hook-form and formValidators
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import AuthLayout from "../../component/layout/AuthLayout";
 import PasswordInput from "../../component/reusableComponent/passwordInput";
 import Button from "../../component/reusableComponent/button";
 import { formValidators } from "../../Validator/formValidator";
 import { ROUTES } from "../../data/shared/appData";
-import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
+import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../component/reusableComponent/toastMessage/toast";
 import { RESET_PASSWORD_DATA } from "../../data/resetPassword/resetPasswordData";
+import { resetPassword } from "../../Queries/auth/resetPassword";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
   const {
     control,
     handleSubmit,
@@ -23,9 +29,29 @@ export default function ResetPassword() {
 
   const newPasswordValue = watch("newPassword");
 
-  function onSubmit() {
-    showSuccessToast("Password reset successfully");
-    navigate(ROUTES.LOGIN);
+  async function onSubmit(data) {
+    const resetToken = localStorage.getItem("resetToken");
+    if (!resetToken) {
+      showErrorToast("Reset session expired. Please verify OTP again.");
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const res = await resetPassword({
+        resetToken,
+        newPassword: data.newPassword,
+        confirmPassword: data.confirmPassword,
+      });
+      localStorage.removeItem("resetToken");
+      showSuccessToast(res?.message || "Password reset successfully");
+      navigate(ROUTES.LOGIN, { replace: true });
+    } catch (err) {
+      showErrorToast(
+        err.response?.data?.message || err.message || "Failed to reset password"
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -78,8 +104,21 @@ export default function ResetPassword() {
           )}
         />
 
-        <Button type="submit" size="lg" fullWidth className="h-[52px] text-[15px]">
-          {RESET_PASSWORD_DATA.submitText}
+        <Button
+          type="submit"
+          size="lg"
+          fullWidth
+          disabled={isLoading}
+          className="h-[52px] text-[15px]"
+        >
+          {isLoading ? (
+            <span className="inline-flex items-center gap-2">
+              <Loader2 size={18} className="animate-spin" />
+              Resetting...
+            </span>
+          ) : (
+            RESET_PASSWORD_DATA.submitText
+          )}
         </Button>
 
         <div className="text-center pt-1">

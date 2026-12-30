@@ -70,16 +70,16 @@ export default function AppRouter() {
             <Route path={ROUTES.BANNERS} element={<BannerManagement />} />
             <Route path={ROUTES.REFERRALS} element={<ReferralManagement />} />
             <Route path={ROUTES.COMMISSION} element={<ReferralCommission />} />
-            {/* <Route path={ROUTES.WALLETS} element={<WalletManagement />} />
+            <Route path={ROUTES.WALLETS} element={<WalletManagement />} />
             <Route path={ROUTES.WALLET_LEDGER} element={<WalletLedger />} />
             <Route path={ROUTES.WITHDRAWALS} element={<WithdrawalManagement />} />
             <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
             <Route path={ROUTES.REPORTS} element={<Reports />} />
             <Route path={ROUTES.SETTINGS} element={<GeneralSettings />} />
-            <Route path={ROUTES.PAGES} element={<PageManagement />} /> */}
+            <Route path={ROUTES.PAGES} element={<PageManagement />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
 
-          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </MotionConfig>

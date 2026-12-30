@@ -8,8 +8,6 @@ export default function Table({
 
 }) {
 
-
-  console.log("col", rows[0].commissionValue)
   return (
     <div className="w-full overflow-x-auto hide-scrollbar">
       <table className="w-full border-collapse text-left">

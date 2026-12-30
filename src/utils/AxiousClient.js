@@ -18,9 +18,15 @@ axiosClient.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     } else {
       const requestPath = (config.url || "").split("?")[0].replace(/\/+$/, "");
-      const isLoginRequest = requestPath.endsWith(apis.LOGIN);
+      const publicPaths = [
+        apis.LOGIN,
+        apis.FORGET_PASSWORD,
+        apis.VERIFY_PASSWORD,
+        apis.RESET_PASSWORD,
+      ];
+      const isPublicRequest = publicPaths.some((p) => p && requestPath.endsWith(p));
 
-      if (!isLoginRequest) {
+      if (!isPublicRequest) {
         return Promise.reject(
           new Error("Missing bearer token. Sign in before making authenticated API requests.")
         );
