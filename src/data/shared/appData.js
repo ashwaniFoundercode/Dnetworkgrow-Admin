@@ -1,31 +1,7 @@
 // Shared app configuration: routes, brand info, sidebar menu, and admin profile
+import { ROUTES } from "../../constant/router";
 
-export const ROUTES = {
-  ROOT: "/",
-  LOGIN: "/login",
-  FORGOT_PASSWORD: "/forgot-password",
-  VERIFY_OTP: "/verify-otp",
-  RESET_PASSWORD: "/reset-password",
-  DASHBOARD: "/dashboard",
-  USERS: "/users",
-  USER_DETAILS: "/users/:id",
-  PLANS: "/plans",
-  ADD_PLAN: "/plans/new",
-  EDIT_PLAN: "/plans/:id/edit",
-  SUBSCRIPTIONS: "/subscriptions",
-  PAYMENTS: "/payments",
-  BANNERS: "/banners",
-  REFERRALS: "/referrals",
-  COMMISSION: "/commission",
-  WALLETS: "/wallets",
-  WALLET_LEDGER: "/wallets/:id",
-  WITHDRAWALS: "/withdrawals",
-  NOTIFICATIONS: "/notifications",
-  REPORTS: "/reports",
-  SETTINGS: "/settings",
-  PAGES: "/pages",
-  DEMO: "/demo",
-};
+export { ROUTES };
 
 export const BRAND = {
   name: "Dnetwrokgrow",

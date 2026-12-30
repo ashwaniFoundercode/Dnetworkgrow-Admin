@@ -2,7 +2,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import useScrollTop from "./hook/scroolToTop";
-import { ROUTES } from "./data/shared/appData";
+import { ROUTES } from "./constant/router";
 import Login from "./pages/Login/Login";
 import ForgotPassword from "./pages/forgotPassword/ForgotPassword";
 import OtpVerification from "./pages/otpVerification/OtpVerification";
