@@ -1,6 +1,7 @@
 // OTP Verification screen with 6-digit auto-focus, backspace, and paste support
 import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 import { Loader2, MessageSquareText } from "lucide-react";
 import AuthLayout from "../../component/layout/AuthLayout";
 import Button from "../../component/reusableComponent/button";
@@ -11,6 +12,7 @@ import {
 } from "../../component/reusableComponent/toastMessage/toast";
 import { OTP_DATA } from "../../data/otpVerification/otpVerificationData";
 import { verifyOTP } from "../../Queries/auth/verifyOTP";
+import { sendForgotPasswordOtp } from "../../Queries/auth/sendOTP";
 
 export default function OtpVerification() {
   const navigate = useNavigate();
@@ -18,6 +20,7 @@ export default function OtpVerification() {
   const mobile = location.state?.mobile || "";
   const [digits, setDigits] = useState(Array(OTP_DATA.otpLength).fill(""));
   const [isLoading, setIsLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const inputRefs = useRef([]);
 
   function handleChange(index, value) {
@@ -81,12 +84,35 @@ export default function OtpVerification() {
     }
   }
 
+  async function handleResendOtp() {
+    if (!mobile) {
+      showErrorToast("Mobile number not found. Please enter your mobile number again.");
+      return;
+    }
+    setResending(true);
+    try {
+      const res = await sendForgotPasswordOtp({ mobile });
+      showSuccessToast(res?.message || "OTP resent successfully");
+    } catch (err) {
+      showErrorToast(
+        err.response?.data?.message || err.message || "Failed to resend OTP"
+      );
+    } finally {
+      setResending(false);
+    }
+  }
+
   return (
     <AuthLayout>
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="h-12 w-12 rounded-xl bg-primary-light/70 text-primary flex items-center justify-center">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          className="h-12 w-12 rounded-xl bg-primary-light/70 text-primary flex items-center justify-center shadow-sm"
+        >
           <MessageSquareText size={24} />
-        </div>
+        </motion.div>
 
         <div>
           <h1 className="text-[32px] font-bold text-heading leading-tight">
@@ -107,11 +133,16 @@ export default function OtpVerification() {
           </label>
           <div className="grid grid-cols-6 gap-2.5">
             {digits.map((digit, index) => (
-              <input
+              <motion.input
                 key={index}
                 ref={(el) => {
                   inputRefs.current[index] = el;
                 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: index * 0.04 }}
+                whileFocus={{ scale: 1.05 }}
+                whileTap={{ scale: 0.96 }}
                 type="text"
                 inputMode="numeric"
                 maxLength={1}
@@ -119,7 +150,11 @@ export default function OtpVerification() {
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
                 onPaste={handlePaste}
-                className="h-13 w-full rounded-lg border-2 border-line focus:border-primary text-center text-[20px] font-bold text-heading outline-none transition-colors"
+                className={`h-13 w-full rounded-xl border-2 text-center text-[20px] font-bold text-heading outline-none transition-all ${
+                  digit
+                    ? "border-primary bg-primary-light/25 shadow-[0_0_0_3px_rgba(0,71,225,0.1)]"
+                    : "border-line bg-surface focus:border-primary focus:shadow-[0_0_0_3px_rgba(0,71,225,0.1)]"
+                }`}
               />
             ))}
           </div>
@@ -146,9 +181,11 @@ export default function OtpVerification() {
           {OTP_DATA.resendPrompt}{" "}
           <button
             type="button"
-            className="font-semibold text-primary hover:underline cursor-pointer"
+            onClick={handleResendOtp}
+            disabled={resending}
+            className="font-semibold text-primary hover:underline disabled:opacity-60 cursor-pointer"
           >
-            {OTP_DATA.resendAction}
+            {resending ? "Sending..." : OTP_DATA.resendAction}
           </button>
         </p>
       </form>

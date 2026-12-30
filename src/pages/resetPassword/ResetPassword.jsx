@@ -81,6 +81,7 @@ export default function ResetPassword() {
               onChange={field.onChange}
               placeholder={RESET_PASSWORD_DATA.newPasswordPlaceholder}
               error={errors.newPassword?.message}
+              className="[&_div]:h-13 [&_input]:text-[16px]"
             />
           )}
         />
@@ -100,6 +101,7 @@ export default function ResetPassword() {
               onChange={field.onChange}
               placeholder={RESET_PASSWORD_DATA.confirmPasswordPlaceholder}
               error={errors.confirmPassword?.message}
+              className="[&_div]:h-13 [&_input]:text-[16px]"
             />
           )}
         />

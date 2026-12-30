@@ -1,9 +1,13 @@
 // Shared two-column layout for Login, Forgot Password, OTP Verification, and Reset Password
 // Props: children
+import { useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { BRAND } from "../../data/shared/appData";
 import logoImg from "../../assets/dnetworkgrow.png";
 
 export default function AuthLayout({ children }) {
+  const { pathname } = useLocation();
+
   return (
     <div className="min-h-screen lg:h-screen w-full flex overflow-x-hidden lg:overflow-hidden bg-[#f8fafc]">
       {/* Left Branding Panel (48.5% on desktop, hidden below 1024px) */}
@@ -96,7 +100,18 @@ export default function AuthLayout({ children }) {
           />
         </div>
 
-        <div className="w-full max-w-[544px]">{children}</div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, x: 28 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-[544px]"
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -71,6 +71,7 @@ export default function ForgotPassword() {
               onChange={field.onChange}
               placeholder={FORGOT_PASSWORD_DATA.mobilePlaceholder}
               error={errors.mobile?.message}
+              className="[&_div]:h-13 [&_input]:text-[16px]"
             />
           )}
         />

@@ -87,7 +87,7 @@ export default function Login() {
             rules={formValidators.email}
             render={({ field }) => (
               <div
-                className={`flex items-center h-11 rounded-[10px] border bg-surface px-3.5 gap-3 transition-colors focus-within:border-primary ${errors.email ? "border-danger" : "border-line"
+                className={`flex items-center h-13 rounded-[10px] border bg-surface px-3.5 gap-3 transition-colors focus-within:border-primary ${errors.email ? "border-danger" : "border-line"
                   }`}
               >
                 <Mail size={17} className="text-muted shrink-0" />
@@ -96,7 +96,7 @@ export default function Login() {
                   value={field.value}
                   onChange={field.onChange}
                   placeholder={LOGIN_DATA.emailPlaceholder}
-                  className="w-full bg-transparent text-[14px] text-heading placeholder:text-muted/70 outline-none"
+                  className="w-full bg-transparent text-[16px] text-heading placeholder:text-muted/70 outline-none"
                 />
               </div>
             )}
@@ -117,7 +117,7 @@ export default function Login() {
             rules={formValidators.password}
             render={({ field }) => (
               <div
-                className={`flex items-center h-11 rounded-[10px] border bg-surface px-3.5 gap-3 transition-colors focus-within:border-primary ${errors.password ? "border-danger" : "border-line"
+                className={`flex items-center h-13 rounded-[10px] border bg-surface px-3.5 gap-3 transition-colors focus-within:border-primary ${errors.password ? "border-danger" : "border-line"
                   }`}
               >
                 <Lock size={17} className="text-muted shrink-0" />
@@ -126,7 +126,7 @@ export default function Login() {
                   value={field.value}
                   onChange={field.onChange}
                   placeholder={LOGIN_DATA.passwordPlaceholder}
-                  className="w-full bg-transparent text-[14px] text-heading placeholder:text-muted/70 outline-none"
+                  className="w-full bg-transparent text-[16px] text-heading placeholder:text-muted/70 outline-none"
                 />
                 <button
                   type="button"
