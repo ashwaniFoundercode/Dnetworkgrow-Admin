@@ -5,16 +5,16 @@ import { motion } from "motion/react";
 import { ArrowRightSquare, Clock, Coins, Wallet } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import { statGridVariants } from "../../component/reusableComponent/pageTransition/motionVariants";
-import PageHeader from "../../component/reusableComponent/pageHeader";
-import StatCard from "../../component/reusableComponent/statCard";
+import PageHeader from "../../component/reusableComponent/PageHeader";
+import StatCard from "../../component/reusableComponent/StatCard";
 import Card from "../../component/reusableComponent/card";
-import FilterBar from "../../component/reusableComponent/filterBar";
+import FilterBar from "../../component/reusableComponent/FilterBar";
 import SearchBox from "../../component/reusableComponent/searchBox";
 import Select from "../../component/reusableComponent/select";
 import Table from "../../component/reusableComponent/table";
 import UserCell from "../../component/reusableComponent/userCell";
-import Button from "../../component/reusableComponent/button";
-import Pagination from "../../component/reusableComponent/pagination";
+import Button from "../../component/reusableComponent/Button";
+import Pagination from "../../component/reusableComponent/Pagination";
 import { formatCurrency } from "../../component/reusableComponent/format";
 import {
   BALANCE_FILTER_OPTIONS,

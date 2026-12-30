@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, LockKeyhole, Phone } from "lucide-react";
 import AuthLayout from "../../component/layout/AuthLayout";
 import Input from "../../component/reusableComponent/input";
-import Button from "../../component/reusableComponent/button";
+import Button from "../../component/reusableComponent/Button";
 import { formValidators } from "../../Validator/formValidator";
 import { ROUTES } from "../../data/shared/appData";
 import {

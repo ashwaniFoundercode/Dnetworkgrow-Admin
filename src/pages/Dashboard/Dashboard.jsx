@@ -17,8 +17,8 @@ import {
 } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import { statGridVariants } from "../../component/reusableComponent/pageTransition/motionVariants";
-import PageHeader from "../../component/reusableComponent/pageHeader";
-import StatCard from "../../component/reusableComponent/statCard";
+import PageHeader from "../../component/reusableComponent/PageHeader";
+import StatCard from "../../component/reusableComponent/StatCard";
 import ChartCard from "../../component/reusableComponent/chartCard";
 import LineChart from "../../component/reusableComponent/lineChart";
 import BarChart from "../../component/reusableComponent/barChart";

@@ -3,12 +3,12 @@ import { Controller, useForm } from "react-hook-form";
 import { Lock, Wallet } from "lucide-react";
 import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
 import PageTransition from "../../component/reusableComponent/pageTransition";
-import PageHeader from "../../component/reusableComponent/pageHeader";
+import PageHeader from "../../component/reusableComponent/PageHeader";
 import Card from "../../component/reusableComponent/card";
 import Input from "../../component/reusableComponent/input";
 import PasswordInput from "../../component/reusableComponent/passwordInput";
 import Toggle from "../../component/reusableComponent/toggle";
-import Button from "../../component/reusableComponent/button";
+import Button from "../../component/reusableComponent/Button";
 import { buildRules, formValidators } from "../../Validator/formValidator";
 import { INITIAL_WITHDRAWAL_SETTINGS } from "../../data/generalSettings/generalSettingsData";
 

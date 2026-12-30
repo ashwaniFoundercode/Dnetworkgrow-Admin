@@ -4,17 +4,17 @@ import { motion } from "motion/react";
 import { CheckCircle2, Coins, IndianRupee, XCircle } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import { statGridVariants } from "../../component/reusableComponent/pageTransition/motionVariants";
-import PageHeader from "../../component/reusableComponent/pageHeader";
-import StatCard from "../../component/reusableComponent/statCard";
+import PageHeader from "../../component/reusableComponent/PageHeader";
+import StatCard from "../../component/reusableComponent/StatCard";
 import Card from "../../component/reusableComponent/card";
-import FilterBar from "../../component/reusableComponent/filterBar";
+import FilterBar from "../../component/reusableComponent/FilterBar";
 import SearchBox from "../../component/reusableComponent/searchBox";
 import Select from "../../component/reusableComponent/select";
 import Calender from "../../component/reusableComponent/calender/calender";
 import Table from "../../component/reusableComponent/table";
 import UserCell from "../../component/reusableComponent/userCell";
 import Badge from "../../component/reusableComponent/badge";
-import Pagination from "../../component/reusableComponent/pagination";
+import Pagination from "../../component/reusableComponent/Pagination";
 import { formatCurrency, formatNumber } from "../../component/reusableComponent/format";
 import {
   PAYMENTS_LIST,

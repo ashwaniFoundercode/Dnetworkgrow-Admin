@@ -15,16 +15,16 @@ import {
 } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
 import { statGridVariants } from "../../component/reusableComponent/pageTransition/motionVariants";
-import PageHeader from "../../component/reusableComponent/pageHeader";
+import PageHeader from "../../component/reusableComponent/PageHeader";
 import Calender from "../../component/reusableComponent/calender/calender";
-import Button from "../../component/reusableComponent/button";
-import StatCard from "../../component/reusableComponent/statCard";
+import Button from "../../component/reusableComponent/Button";
+import StatCard from "../../component/reusableComponent/StatCard";
 import ChartCard from "../../component/reusableComponent/chartCard";
 import LineChart from "../../component/reusableComponent/lineChart";
 import BarChart from "../../component/reusableComponent/barChart";
 import Card from "../../component/reusableComponent/card";
 import Table from "../../component/reusableComponent/table";
-import Pagination from "../../component/reusableComponent/pagination";
+import Pagination from "../../component/reusableComponent/Pagination";
 import { formatCurrency, formatNumber } from "../../component/reusableComponent/format";
 import {
   DATE_WISE_REPORT_ROWS,
