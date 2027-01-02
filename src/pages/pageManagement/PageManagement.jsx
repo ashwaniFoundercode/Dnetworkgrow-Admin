@@ -46,6 +46,11 @@ function stripHtml(html) {
   return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
+function normalizeContent(html) {
+  if (!html) return "";
+  return String(html).replace(/Content jaldi aayega\.?/gi, "Content coming soon.");
+}
+
 export default function PageManagement() {
   const [pages, setPages] = useState(INITIAL_PAGES);
   const [loading, setLoading] = useState(true);
