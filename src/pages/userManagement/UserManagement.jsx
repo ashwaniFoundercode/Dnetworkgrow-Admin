@@ -1,5 +1,5 @@
 // User Management page with 4 stat cards, filters, and Registered Users table
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { CalendarCheck, Lock, UserPlus, Users } from "lucide-react";
@@ -17,7 +17,10 @@ import UserCell from "../../component/reusableComponent/userCell";
 import Badge from "../../component/reusableComponent/badge";
 import Button from "../../component/reusableComponent/Button";
 import Pagination from "../../component/reusableComponent/Pagination";
+import LoadingSpinner from "../../component/reusableComponent/LoadingSpinner/LoadingSpinner";
 import { formatCurrency, formatNumber } from "../../component/reusableComponent/format";
+import { showErrorToast } from "../../component/reusableComponent/toastMessage/toast";
+import { getAllUsers } from "../../Queries/userManagement/getUserManagement";
 import {
   ACCOUNT_STATUS_OPTIONS,
   PLAN_STATUS_OPTIONS,
@@ -28,29 +31,93 @@ import {
 
 const ICON_MAP = { Users, CalendarCheck, Lock, UserPlus };
 
+function formatDateDisplay(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 export default function UserManagement() {
   const navigate = useNavigate();
+  const [users, setUsers] = useState(REGISTERED_USERS_LIST);
+  const [summary, setSummary] = useState({});
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [accountStatus, setAccountStatus] = useState("");
   const [planFilter, setPlanFilter] = useState("");
   const [regDate, setRegDate] = useState(null);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-  const filteredRows = REGISTERED_USERS_LIST.filter((user) => {
-    const q = search.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      user.name.toLowerCase().includes(q) ||
-      user.id.toLowerCase().includes(q) ||
-      user.mobile.toLowerCase().includes(q);
-    const matchesStatus = !accountStatus || user.status === accountStatus;
-    const matchesPlan = !planFilter || user.plan === planFilter;
-    return matchesSearch && matchesStatus && matchesPlan;
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setCurrentPage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadUsers() {
+      setLoading(true);
+      try {
+        const params = {
+          page: currentPage,
+          limit: rowsPerPage,
+          ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
+          ...(accountStatus ? { status: accountStatus.toLowerCase() } : {}),
+        };
+        const res = await getAllUsers(params);
+        if (!active) return;
+        const list = Array.isArray(res?.data) ? res.data : [];
+        setUsers(
+          list.map((u) => ({
+            id: String(u.id),
+            name: u.name || "",
+            mobile: u.mobile || "",
+            email: u.email || "",
+            avatar: u.profilePhotoUrl || "",
+            plan: u.planName || "",
+            expiryDate: formatDateDisplay(u.expiryDate),
+            walletBalance: u.walletBalance ?? 0,
+            status: u.is_blocked ? "Blocked" : "Active",
+            regDate: formatDateDisplay(u.registeredAt),
+            raw: u,
+          }))
+        );
+        setSummary(res?.summary || {});
+        const apiTotalPages = Math.max(1, Number(res?.pagination?.totalPages) || 1);
+        setTotalPages(apiTotalPages);
+        if (currentPage > apiTotalPages) setCurrentPage(apiTotalPages);
+      } catch (err) {
+        if (active) {
+          showErrorToast(err.response?.data?.message || err.message || "Failed to load users");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadUsers();
+    return () => {
+      active = false;
+    };
+  }, [currentPage, rowsPerPage, debouncedSearch, accountStatus]);
+
+  const filteredRows = users.filter((user) => {
+    const matchesPlan =
+      !planFilter || (user.plan || "").toLowerCase() === planFilter.toLowerCase();
+    const matchesDate =
+      !regDate || user.regDate === formatDateDisplay(regDate);
+    return matchesPlan && matchesDate;
   });
 
   function handleReset() {
     setSearch("");
+    setDebouncedSearch("");
     setAccountStatus("");
     setPlanFilter("");
     setRegDate(null);
@@ -111,12 +178,15 @@ export default function UserManagement() {
       >
         {USER_MANAGEMENT_STATS.map((item) => {
           const IconComponent = ICON_MAP[item.icon] || Users;
+          const rawValue = summary?.[item.key];
+          const formattedValue =
+            rawValue === undefined || rawValue === null ? "" : formatNumber(rawValue);
           return (
             <StatCard
               key={item.id}
               icon={<IconComponent size={34} strokeWidth={1.7} />}
               label={item.label}
-              value={formatNumber(item.value)}
+              value={formattedValue}
               tone={item.tone}
             />
           );
@@ -150,21 +220,31 @@ export default function UserManagement() {
             value={regDate}
             onChange={setRegDate}
             placeholder="Registration Date"
+            disablePast={false}
           />
         </FilterBar>
 
-        <Table
-          columns={columns}
-          rows={filteredRows}
-          onRowClick={(row) => navigate(`/users/${row.id}`)}
-        />
+        {loading ? (
+          <div className="min-h-[45vh] flex items-center justify-center">
+            <LoadingSpinner show={true} size="lg" text="Loading Users..." />
+          </div>
+        ) : (
+          <Table
+            columns={columns}
+            rows={filteredRows}
+            onRowClick={(row) => navigate(`/users/${row.id}`, { state: { user: row.raw } })}
+          />
+        )}
 
         <Pagination
           currentPage={currentPage}
-          totalPages={5}
-          onPageChange={setCurrentPage}
+          totalPages={totalPages}
+          onPageChange={(page) => setCurrentPage(Math.max(1, Math.min(page, totalPages)))}
           rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={setRowsPerPage}
+          onRowsPerPageChange={(val) => {
+            setRowsPerPage(val);
+            setCurrentPage(1);
+          }}
         />
       </Card>
     </PageTransition>

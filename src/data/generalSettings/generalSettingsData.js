@@ -1,10 +1,12 @@
-// Data for General Settings page
-
+// Default form values for General Settings page (values come from API)
 export const INITIAL_WITHDRAWAL_SETTINGS = {
-  minAmount: "500",
-  maxAmount: "10,000",
-  charges: "0",
-  bankWithdrawal: true,
-  upiWithdrawal: true,
-  withdrawalSystem: true,
+  minAmount: "",
+  maxAmount: "",
+  chargeType: "fixed",
+  charges: "",
+  tdsChargeValue: "",
+  gatewayChargeValue: "",
+  bankWithdrawal: false,
+  upiWithdrawal: false,
+  withdrawalSystem: false,
 };

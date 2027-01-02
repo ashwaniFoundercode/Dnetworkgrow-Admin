@@ -26,6 +26,8 @@ import Reports from "./pages/reports/Reports";
 import GeneralSettings from "./pages/generalSettings/GeneralSettings";
 import PageManagement from "./pages/pageManagement/PageManagement";
 import NotFound from "./pages/NotFound";
+import DocumentManagement from "./pages/documentManagement/documentManagement";
+import HomeMessages from "./pages/homeMessageManagement/homeMessageManagement";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("authToken");
@@ -77,6 +79,8 @@ export default function AppRouter() {
             <Route path={ROUTES.REPORTS} element={<Reports />} />
             <Route path={ROUTES.SETTINGS} element={<GeneralSettings />} />
             <Route path={ROUTES.PAGES} element={<PageManagement />} />
+            <Route path={ROUTES.DOCUMENTS} element={<DocumentManagement />} />
+            <Route path={ROUTES.HOME_MESSAGES} element={<HomeMessages />} />
             <Route path="*" element={<NotFound />} />
           </Route>
 

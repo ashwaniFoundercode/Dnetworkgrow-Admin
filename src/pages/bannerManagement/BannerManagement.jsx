@@ -1,27 +1,81 @@
 // Banner Management page using react-hook-form for Add/Edit Banner modal
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { CloudUpload, Link as LinkIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import PageTransition from "../../component/reusableComponent/pageTransition";
-import PageHeader from "../../component/reusableComponent/PageHeader";
-import Button from "../../component/reusableComponent/Button";
+import PageHeader from "../../component/reusableComponent/PageHeader/index";
+import Button from "../../component/reusableComponent/Button/index";
 import Card from "../../component/reusableComponent/card";
 import Table from "../../component/reusableComponent/table";
 import Toggle from "../../component/reusableComponent/toggle";
-import Pagination from "../../component/reusableComponent/Pagination";
-import Modal from "../../component/reusableComponent/Modal";
+import Pagination from "../../component/reusableComponent/Pagination/Pagination";
+import Modal from "../../component/reusableComponent/Modal/index";
 import Input from "../../component/reusableComponent/input";
 import { buildRules } from "../../Validator/formValidator";
-import { INITIAL_BANNERS } from "../../data/bannerManagement/bannerManagementData";
-import { showSuccessToast } from "../../component/reusableComponent/toastMessage/toast";
+import {
+  BANNER_TYPE_OPTIONS,
+  INITIAL_BANNERS,
+} from "../../data/bannerManagement/bannerManagementData";
+import LoadingSpinner from "../../component/reusableComponent/LoadingSpinner/LoadingSpinner";
+import Select from "../../component/reusableComponent/select";
+import { addBanner } from "../../Queries/bannerManagement/addBanner";
+import { getBanners } from "../../Queries/bannerManagement/getBanner";
+import { deleteBanner } from "../../Queries/bannerManagement/deleteBanner";
+import { editBanner } from "../../Queries/bannerManagement/editBanner";
+import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../component/reusableComponent/toastMessage/toast";
 
 export default function BannerManagement() {
   const [banners, setBanners] = useState(INITIAL_BANNERS);
+  const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
   const [formPreview, setFormPreview] = useState("");
+  const [formFile, setFormFile] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function loadBanners() {
+      setLoading(true);
+      try {
+        const res = await getBanners({ page: currentPage, limit });
+        if (!active) return;
+        const list = Array.isArray(res?.data) ? res.data : [];
+        setBanners(
+          list.map((b) => ({
+            id: b.id,
+            title: b.title || "",
+            type: b.type || "",
+            redirectLink: b.redirect_link || "",
+            displayOrder: b.display_order ?? "",
+            active: Boolean(b.is_active),
+            imageUrl: b.imageUrl || "",
+          }))
+        );
+        const apiTotalPages = Math.max(1, Number(res?.pagination?.totalPages) || 1);
+        setTotalPages(apiTotalPages);
+        if (currentPage > apiTotalPages) setCurrentPage(apiTotalPages);
+      } catch (err) {
+        if (active) {
+          showErrorToast(err.response?.data?.message || err.message || "Failed to load banners");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadBanners();
+    return () => {
+      active = false;
+    };
+  }, [currentPage, limit]);
 
   const {
     control,
@@ -29,14 +83,22 @@ export default function BannerManagement() {
     reset,
     formState: { errors },
   } = useForm({
-    defaultValues: { title: "", redirectLink: "", displayOrder: "6", active: true },
+    defaultValues: {
+      title: "",
+      type: "slider",
+      redirectLink: "",
+      displayOrder: "1",
+      active: true,
+    },
   });
 
   function openAddModal() {
     setEditingBanner(null);
     setFormPreview("");
+    setFormFile(null);
     reset({
       title: "",
+      type: "slider",
       redirectLink: "",
       displayOrder: String(banners.length + 1),
       active: true,
@@ -47,8 +109,10 @@ export default function BannerManagement() {
   function openEditModal(banner) {
     setEditingBanner(banner);
     setFormPreview(banner.imageUrl || "");
+    setFormFile(null);
     reset({
       title: banner.title,
+      type: banner.type || "slider",
       redirectLink: banner.redirectLink === "—" ? "" : banner.redirectLink,
       displayOrder: String(banner.displayOrder),
       active: banner.active,
@@ -56,60 +120,151 @@ export default function BannerManagement() {
     setModalOpen(true);
   }
 
-  function onSaveBanner(data) {
+  async function onSaveBanner(data) {
     if (editingBanner) {
-      setBanners((prev) =>
-        prev.map((b) =>
-          b.id === editingBanner.id
-            ? {
+      setSaving(true);
+      try {
+        const formData = new FormData();
+        formData.append("title", data.title.trim());
+        formData.append("type", data.type || "slider");
+        formData.append("isActive", String(Boolean(data.active)));
+        if (data.redirectLink?.trim()) {
+          formData.append("redirectLink", data.redirectLink.trim());
+        }
+        formData.append("displayOrder", String(Number(data.displayOrder) || 1));
+        if (formFile) {
+          formData.append("file", formFile);
+        }
+
+        await editBanner(editingBanner.id, formData);
+        setBanners((prev) =>
+          prev.map((b) =>
+            b.id === editingBanner.id
+              ? {
                 ...b,
                 title: data.title.trim(),
+                type: data.type,
                 redirectLink: data.redirectLink.trim() || "—",
                 displayOrder: Number(data.displayOrder) || b.displayOrder,
                 active: data.active,
                 imageUrl: formPreview || b.imageUrl,
               }
-            : b
-        )
-      );
-    } else {
+              : b
+          )
+        );
+        setModalOpen(false);
+        showSuccessToast("Banner updated successfully");
+      } catch (err) {
+        showErrorToast(
+          err.response?.data?.message || err.message || "Failed to update banner"
+        );
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
+    if (!formFile) {
+      showErrorToast("Please select a banner image");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const formData = new FormData();
+      formData.append("title", data.title.trim());
+      formData.append("type", data.type || "slider");
+      formData.append("isActive", String(Boolean(data.active)));
+      if (data.redirectLink?.trim()) {
+        formData.append("redirectLink", data.redirectLink.trim());
+      }
+      formData.append("displayOrder", String(Number(data.displayOrder) || 1));
+      formData.append("file", formFile);
+
+      const res = await addBanner(formData);
       setBanners((prev) => [
-        ...prev,
         {
-          id: `ban-${Date.now()}`,
+          id: res?.id || `ban-${Date.now()}`,
           title: data.title.trim(),
+          type: data.type || "slider",
           subtitle: "Promotional Banner",
           gradient: "from-[#00237a] via-[#0047e1] to-[#1d4ed8]",
           redirectLink: data.redirectLink.trim() || "—",
           displayOrder: Number(data.displayOrder) || banners.length + 1,
-          createdDate: "29 Dec 2026",
+          createdDate: new Date().toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          }),
           active: data.active,
           imageUrl: formPreview,
         },
+        ...prev,
       ]);
+      setModalOpen(false);
       showSuccessToast("Banner added successfully");
+    } catch (err) {
+      showErrorToast(
+        err.response?.data?.message || err.message || "Failed to add banner"
+      );
+    } finally {
+      setSaving(false);
     }
-    setModalOpen(false);
   }
 
   function handleFileChange(event) {
     const file = event.target.files?.[0];
     if (!file) return;
+    setFormFile(file);
     setFormPreview(URL.createObjectURL(file));
   }
 
-  function handleToggleStatus(id) {
+  async function handleToggleStatus(id) {
+    const target = banners.find((b) => b.id === id);
+    if (!target) return;
+
+    const nextActive = !target.active;
     setBanners((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, active: !b.active } : b))
+      prev.map((b) => (b.id === id ? { ...b, active: nextActive } : b))
     );
-    showSuccessToast("Banner status updated");
+
+    try {
+      const formData = new FormData();
+      formData.append("title", target.title || "");
+      formData.append("type", target.type || "slider");
+      formData.append("isActive", String(nextActive));
+      if (target.redirectLink && target.redirectLink !== "—") {
+        formData.append("redirectLink", target.redirectLink);
+      }
+      formData.append("displayOrder", String(target.displayOrder || 1));
+
+      await editBanner(target.id, formData);
+      showSuccessToast("Banner status updated");
+    } catch (err) {
+      setBanners((prev) =>
+        prev.map((b) => (b.id === id ? { ...b, active: target.active } : b))
+      );
+      showErrorToast(
+        err.response?.data?.message || err.message || "Failed to update banner status"
+      );
+    }
   }
 
-  function handleConfirmDelete() {
-    if (!deleteTarget) return;
-    setBanners((prev) => prev.filter((b) => b.id !== deleteTarget.id));
-    setDeleteTarget(null);
-    showSuccessToast("Banner deleted successfully");
+  async function handleConfirmDelete() {
+    if (!deleteTarget?.id) return;
+    setDeleting(true);
+    try {
+      await deleteBanner(deleteTarget.id);
+      setBanners((prev) => prev.filter((b) => b.id !== deleteTarget.id));
+      setDeleteTarget(null);
+      showSuccessToast("Banner deleted successfully");
+    } catch (err) {
+      showErrorToast(
+        err.response?.data?.message || err.message || "Failed to delete banner"
+      );
+    } finally {
+      setDeleting(false);
+    }
   }
 
   const columns = [
@@ -134,9 +289,25 @@ export default function BannerManagement() {
         ),
     },
     { key: "title", label: "Banner Title", render: (row) => <span className="font-semibold">{row.title}</span> },
-    { key: "redirectLink", label: "Redirect Link" },
+    { key: "type", label: "Type" },
+    {
+      key: "redirectLink",
+      label: "Redirect Link",
+      render: (row) =>
+        row?.redirectLink && row.redirectLink !== "—" ? (
+          <a
+            href={row.redirectLink}
+            target="_blank"
+            rel="noreferrer"
+            className="text-heading hover:text-primary hover:underline transition-colors"
+          >
+            {row.redirectLink}
+          </a>
+        ) : (
+          <span className="text-muted">—</span>
+        ),
+    },
     { key: "displayOrder", label: "Display Order", align: "center" },
-    { key: "createdDate", label: "Created Date" },
     {
       key: "status",
       label: "Status",
@@ -160,6 +331,12 @@ export default function BannerManagement() {
 
   return (
     <PageTransition className="space-y-3.5">
+      <LoadingSpinner
+        show={saving || deleting}
+        fullScreen
+        size="lg"
+        text={deleting ? "Deleting Banner..." : "Saving Banner..."}
+      />
       <PageHeader
         title="Banner Management"
         rightContent={
@@ -170,12 +347,22 @@ export default function BannerManagement() {
       />
 
       <Card title="Banner List">
-        <Table columns={columns} rows={banners} />
+        {loading ? (
+          <div className="min-h-[45vh] flex items-center justify-center">
+            <LoadingSpinner show={true} size="lg" text="Loading Banners..." />
+          </div>
+        ) : (
+          <Table columns={columns} rows={banners} />
+        )}
         <Pagination
           currentPage={currentPage}
-          totalPages={1}
-          onPageChange={setCurrentPage}
-          showingText={`Showing 1–${banners.length} of ${banners.length} banners`}
+          totalPages={totalPages}
+          onPageChange={(page) => setCurrentPage(Math.max(1, Math.min(page, totalPages)))}
+          rowsPerPage={limit}
+          onRowsPerPageChange={(val) => {
+            setLimit(val);
+            setCurrentPage(1);
+          }}
         />
       </Card>
 
@@ -232,6 +419,19 @@ export default function BannerManagement() {
                 onChange={field.onChange}
                 placeholder="Enter banner title"
                 error={errors.title?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="type"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label="Banner Type"
+                value={field.value}
+                onChange={field.onChange}
+                options={BANNER_TYPE_OPTIONS}
               />
             )}
           />

@@ -1,10 +1,8 @@
-// Data for Send Notification page
-import { USERS_DATA } from "../shared/usersData";
+// Default configuration for Notifications page (no static data)
+export const NOTIFICATION_USERS = [];
 
 export const DEFAULT_NOTIFICATION = {
-  title: "Subscription Reminder",
-  message: "Your subscription expires soon. Renew your plan to continue using your business tools.",
-  selectedIds: ["DNG1001", "DNG1002"],
+  title: "",
+  message: "",
+  selectedIds: [],
 };
-
-export const NOTIFICATION_USERS = USERS_DATA.slice(0, 7);

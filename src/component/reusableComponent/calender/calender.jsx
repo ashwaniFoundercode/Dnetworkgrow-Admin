@@ -51,10 +51,14 @@ export default function Calender({
   onChange,
   placeholder = "Select date",
   className = "",
+  disablePast = true,
 }) {
   const [open, setOpen] = useState(false);
   const [openPicker, setOpenPicker] = useState(null);
-  const [viewDate, setViewDate] = useState(() => new Date(2026, 11, 1));
+  const [viewDate, setViewDate] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const [hoverDate, setHoverDate] = useState(null);
   const containerRef = useRef(null);
 
@@ -140,7 +144,7 @@ export default function Calender({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 sm:left-auto sm:right-0 mt-2 z-40 w-[284px] max-w-[calc(100vw-24px)] rounded-[14px] border border-line bg-surface p-3.5 shadow-[0_18px_40px_-10px_rgba(0,35,122,0.28),0_4px_12px_rgba(11,16,51,0.08)]"
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[60] w-[284px] max-w-[calc(100vw-24px)] rounded-[14px] border border-line bg-surface p-3.5 shadow-[0_18px_40px_-10px_rgba(0,35,122,0.28),0_4px_12px_rgba(11,16,51,0.08)]"
           >
             <div className="flex items-center justify-between mb-3 rounded-[10px] bg-gradient-to-r from-primary-dark to-primary px-2.5 py-2 text-white shadow-sm">
               <button
@@ -256,6 +260,8 @@ export default function Calender({
             <div className="grid grid-cols-7 gap-1 text-center">
               {cells.map((day, idx) => {
                 if (!day) return <span key={`empty-${idx}`} />;
+                const today = toMidnight(new Date());
+                const isPast = disablePast && day < today;
                 const isSelected =
                   (mode === "single" && value instanceof Date && isSameDay(day, value)) ||
                   isSameDay(day, rangeStart) ||
@@ -267,20 +273,23 @@ export default function Calender({
                   <motion.button
                     key={day.toISOString()}
                     type="button"
-                    whileHover={{ scale: 1.08 }}
-                    whileTap={{ scale: 0.92 }}
+                    disabled={isPast}
+                    whileHover={isPast ? undefined : { scale: 1.08 }}
+                    whileTap={isPast ? undefined : { scale: 0.92 }}
                     onMouseEnter={() => {
-                      if (mode === "range" && rangeStart && !rangeEnd) {
+                      if (!isPast && mode === "range" && rangeStart && !rangeEnd) {
                         setHoverDate(day);
                       }
                     }}
-                    onClick={() => handleDayClick(day)}
-                    className={`h-8 w-8 mx-auto rounded-lg text-[12px] font-medium flex items-center justify-center transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-primary text-white font-bold shadow-[0_4px_10px_rgba(0,71,225,0.4)]"
+                    onClick={() => !isPast && handleDayClick(day)}
+                    className={`h-8 w-8 mx-auto rounded-lg text-[12px] font-medium flex items-center justify-center transition-colors ${
+                      isPast
+                        ? "text-muted/35 cursor-not-allowed"
+                        : isSelected
+                        ? "bg-primary text-white font-bold shadow-[0_4px_10px_rgba(0,71,225,0.4)] cursor-pointer"
                         : inRange
-                        ? "bg-primary-light text-primary font-semibold"
-                        : "text-heading hover:bg-page hover:shadow-xs"
+                        ? "bg-primary-light text-primary font-semibold cursor-pointer"
+                        : "text-heading hover:bg-page hover:shadow-xs cursor-pointer"
                     }`}
                   >
                     {day.getDate()}

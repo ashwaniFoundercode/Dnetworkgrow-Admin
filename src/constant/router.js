@@ -23,4 +23,6 @@ export const ROUTES = {
   SETTINGS: "/settings",
   PAGES: "/pages",
   DEMO: "/demo",
+  DOCUMENTS: "/documents",
+  HOME_MESSAGES: "/home-messages",
 };

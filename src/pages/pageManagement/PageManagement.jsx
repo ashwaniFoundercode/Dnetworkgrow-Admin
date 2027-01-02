@@ -37,6 +37,9 @@ import Badge from "../../component/reusableComponent/badge";
 import Pagination from "../../component/reusableComponent/Pagination";
 import Modal from "../../component/reusableComponent/Modal";
 import Input from "../../component/reusableComponent/input";
+import LoadingSpinner from "../../component/reusableComponent/LoadingSpinner/LoadingSpinner";
+import { getPages } from "../../Queries/pageManagement/getPageManagement";
+import { updatePage } from "../../Queries/pageManagement/editPageManagement";
 import { INITIAL_PAGES, PAGE_STATUS_OPTIONS } from "../../data/pageManagement/pageManagementData";
 
 function stripHtml(html) {
@@ -45,6 +48,8 @@ function stripHtml(html) {
 
 export default function PageManagement() {
   const [pages, setPages] = useState(INITIAL_PAGES);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -62,6 +67,37 @@ export default function PageManagement() {
     extensions: [StarterKit],
     content: "",
   });
+
+  useEffect(() => {
+    let active = true;
+    async function loadPages() {
+      setLoading(true);
+      try {
+        const res = await getPages();
+        if (!active) return;
+        setPages(
+          res.map((p) => ({
+            id: p.slug,
+            slug: p.slug || "",
+            title: p.title || "",
+            content: normalizeContent(p.content || ""),
+            preview: stripHtml(normalizeContent(p.content || "")).slice(0, 75),
+            status: (p.isActive ?? p.status) === false ? "Inactive" : "Active",
+          }))
+        );
+      } catch (err) {
+        if (active) {
+          showErrorToast(err.response?.data?.message || err.message || "Failed to load pages");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadPages();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (editModalOpen && editor) {
@@ -98,46 +134,72 @@ export default function PageManagement() {
     setEditModalOpen(true);
   }
 
-  function handleSavePage() {
+  async function handleSavePage() {
     if (!formTitle.trim()) {
       showErrorToast("Please enter a page title");
       return;
     }
     const html = editor ? editor.getHTML() : "";
-    const preview = stripHtml(html).slice(0, 75) + "...";
+    const preview = stripHtml(html).slice(0, 75);
 
     if (editingPage) {
-      setPages((prev) =>
-        prev.map((p) =>
-          p.id === editingPage.id
-            ? {
-                ...p,
-                title: formTitle.trim(),
-                slug: formSlug.trim() || p.slug,
-                status: formStatus,
-                content: html,
-                preview,
-              }
-            : p
-        )
-      );
-      showSuccessToast("Page updated successfully");
-    } else {
-      const slugValue =
-        formSlug.trim() || formTitle.trim().toLowerCase().replace(/\s+/g, "-");
-      setPages((prev) => [
-        ...prev,
-        {
-          id: `page-${Date.now()}`,
+      setSaving(true);
+      try {
+        const res = await updatePage(editingPage.slug, {
           title: formTitle.trim(),
-          slug: slugValue,
-          status: formStatus,
           content: html,
-          preview,
-        },
-      ]);
-      showSuccessToast("Page created successfully");
+          status: formStatus === "Active",
+        });
+        if (Array.isArray(res)) {
+          setPages(
+            res.map((p) => ({
+              id: p.slug,
+              slug: p.slug || "",
+              title: p.title || "",
+              content: normalizeContent(p.content || ""),
+              preview: stripHtml(normalizeContent(p.content || "")).slice(0, 75),
+              status: p.status === false ? "Inactive" : "Active",
+            }))
+          );
+        } else {
+          setPages((prev) =>
+            prev.map((p) =>
+              p.slug === editingPage.slug
+                ? {
+                  ...p,
+                  title: formTitle.trim(),
+                  content: html,
+                  preview,
+                  status: formStatus,
+                }
+                : p
+            )
+          );
+        }
+        setEditModalOpen(false);
+        showSuccessToast("Page updated successfully");
+      } catch (err) {
+        showErrorToast(err.response?.data?.message || err.message || "Failed to update page");
+      } finally {
+        setSaving(false);
+      }
+      return;
     }
+
+    const slugValue =
+      formSlug.trim() || formTitle.trim().toLowerCase().replace(/\s+/g, "-");
+    setPages((prev) => [
+      ...prev,
+      {
+        id: `page-${Date.now()}`,
+        title: formTitle.trim(),
+        slug: slugValue,
+        status: formStatus,
+        content: html,
+        preview,
+      },
+    ]);
+    showSuccessToast("Page created successfully");
     setEditModalOpen(false);
   }
 
@@ -178,6 +240,7 @@ export default function PageManagement() {
 
   return (
     <PageTransition className="space-y-3.5">
+      <LoadingSpinner show={saving} fullScreen size="lg" text="Saving Page..." />
       <PageHeader
         title="Page Management"
         rightContent={
@@ -204,7 +267,13 @@ export default function PageManagement() {
           />
         </FilterBar>
 
-        <Table columns={columns} rows={filtered} />
+        {loading ? (
+          <div className="min-h-[45vh] flex items-center justify-center">
+            <LoadingSpinner show={true} size="lg" text="Loading Pages..." />
+          </div>
+        ) : (
+          <Table columns={columns} rows={filtered} />
+        )}
 
         <Pagination
           currentPage={currentPage}

@@ -23,6 +23,8 @@ export const SIDEBAR_MENU = [
   { id: "subscriptions", label: "Subscription Management", icon: "CalendarDays", path: ROUTES.SUBSCRIPTIONS },
   { id: "payments", label: "Payment Transactions", icon: "CreditCard", path: ROUTES.PAYMENTS },
   { id: "banners", label: "Banner Management", icon: "Image", path: ROUTES.BANNERS },
+  { id: "home-messages", label: "Home Message Management", icon: "MessageSquareText", path: ROUTES.HOME_MESSAGES },
+  { id: "documents", label: "Document Management", icon: "FileText", path: ROUTES.DOCUMENTS },
   { id: "referrals", label: "Referral Management", icon: "Network", path: ROUTES.REFERRALS },
   { id: "commission", label: "Referral Commission", icon: "Percent", path: ROUTES.COMMISSION },
   { id: "wallets", label: "Wallet Management", icon: "Wallet", path: ROUTES.WALLETS },

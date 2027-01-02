@@ -12,6 +12,7 @@ export default function Input({
   error = "",
   type = "text",
   disabled = false,
+  maxLength,
   className = "",
 }) {
   return (
@@ -38,7 +39,7 @@ export default function Input({
           onChange={onChange}
           placeholder={placeholder}
           disabled={disabled}
-          maxLength={10}
+          maxLength={maxLength}
           className="w-full bg-transparent text-[13px] text-heading placeholder:text-muted/70 outline-none"
         />
         {rightElement ? <span className="shrink-0 flex items-center">{rightElement}</span> : null}
